@@ -33,6 +33,7 @@ interface EonetResponse {
 
 export function parseEonetWildfires(raw: EonetResponse): WildfireItem[] {
   const items: WildfireItem[] = [];
+  if (!raw || !raw.events) return items;
   for (const event of raw.events) {
     if (event.closed) continue;
     const points = event.geometry.filter(g => g.type === 'Point');

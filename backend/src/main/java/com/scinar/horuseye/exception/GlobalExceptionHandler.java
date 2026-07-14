@@ -45,6 +45,11 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.validationError("Doğrulama hatası", errors));
     }
 
+    @ExceptionHandler(org.springframework.web.context.request.async.AsyncRequestNotUsableException.class)
+    public void handleAsyncRequestNotUsable(org.springframework.web.context.request.async.AsyncRequestNotUsableException ex) {
+        log.debug("SSE client connection closed: {}", ex.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> generalError(Exception ex, HttpServletRequest request) {
         log.error("Beklenmeyen hata: path={}", request.getRequestURI(), ex);

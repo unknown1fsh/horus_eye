@@ -1,41 +1,38 @@
-/* ─── Design Tokens ────────────────────────────────────────
-   ThemeService sets <html data-theme="dark|light">; CSS variables
-   below cascade everywhere. Components prefer var(--token, fallback)
-   so they keep rendering even before the service initialises. */
+/* ─── Premium Geospatial Dashboard Design Tokens ───────────────────── */
 
 :root,
 [data-theme="dark"] {
-  --bg-base:       #050510;
-  --bg-elev-1:     rgba(8, 14, 26, 0.78);
-  --bg-elev-2:     rgba(12, 22, 36, 0.92);
-  --fg-base:       #f0f4f8;
-  --fg-strong:     #ffffff;
-  --fg-muted:      #8a9aae;
-  --panel-bg:      rgba(8, 14, 26, 0.78);
-  --panel-border:  rgba(0, 212, 255, 0.14);
-  --panel-shadow:  0 8px 32px rgba(0, 0, 0, 0.45);
-  --accent-cyan:   #00d4ff;
-  --accent-amber:  #ffd54f;
-  --accent-danger: #ff5252;
-  --scrollbar-thumb:       rgba(0, 212, 255, 0.15);
-  --scrollbar-thumb-hover: rgba(0, 212, 255, 0.30);
+  --bg-base:               #070a13; /* Deep cosmic dark */
+  --bg-elev-1:             rgba(15, 23, 42, 0.85); /* Slate 900 glassy */
+  --bg-elev-2:             rgba(30, 41, 59, 0.95); /* Slate 800 glassy */
+  --fg-base:               #cbd5e1; /* Slate 300 soft text */
+  --fg-strong:             #ffffff; /* Clean white headings */
+  --fg-muted:              #64748b; /* Slate 500 subtle metadata */
+  --panel-bg:              rgba(10, 15, 30, 0.78); /* High-end glassmorphism panel background */
+  --panel-border:          rgba(255, 255, 255, 0.09); /* Subtle glassy border */
+  --panel-shadow:          0 12px 36px rgba(0, 0, 0, 0.55);
+  --accent-cyan:           #0ea5e9; /* Sky blue flight-radar style accent */
+  --accent-amber:          #f59e0b; /* Golden warm warning accent */
+  --accent-danger:         #f43f5e; /* Rose-red critical event accent */
+  --scrollbar-thumb:       rgba(255, 255, 255, 0.12);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
 }
 
 [data-theme="light"] {
-  --bg-base:       #eaf1f8;
-  --bg-elev-1:     rgba(255, 255, 255, 0.86);
-  --bg-elev-2:     rgba(245, 249, 253, 0.94);
-  --fg-base:       #0c1428;
-  --fg-strong:     #04101f;
-  --fg-muted:      #4a5b70;
-  --panel-bg:      rgba(255, 255, 255, 0.86);
-  --panel-border:  rgba(0, 90, 140, 0.16);
-  --panel-shadow:  0 8px 24px rgba(20, 50, 80, 0.14);
-  --accent-cyan:   #0096c7;
-  --accent-amber:  #d68900;
-  --accent-danger: #d63333;
-  --scrollbar-thumb:       rgba(0, 150, 199, 0.30);
-  --scrollbar-thumb-hover: rgba(0, 150, 199, 0.55);
+  --bg-base:               #f1f5f9; /* Clean slate 100 background */
+  --bg-elev-1:             rgba(255, 255, 255, 0.90);
+  --bg-elev-2:             rgba(241, 245, 249, 0.96);
+  --fg-base:               #334155; /* Slate 700 text */
+  --fg-strong:             #0f172a; /* Slate 900 strong headings */
+  --fg-muted:              #64748b; /* Slate 500 subtle metadata */
+  --panel-bg:              rgba(255, 255, 255, 0.84); /* Warm translucent panel */
+  --panel-border:          rgba(15, 23, 42, 0.08); /* Clean thin border */
+  --panel-shadow:          0 12px 32px rgba(15, 23, 42, 0.07);
+  --accent-cyan:           #0284c7; /* Sky blue 600 */
+  --accent-amber:          #d97706; /* Amber 600 */
+  --accent-danger:         #e11d48; /* Rose 600 */
+  --scrollbar-thumb:       rgba(15, 23, 42, 0.15);
+  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.30);
 }
 
 *, *::before, *::after {
@@ -49,7 +46,7 @@ html, body {
   height: 100%;
   background: var(--bg-base);
   color: var(--fg-base);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow: hidden;
@@ -60,3 +57,4 @@ html, body {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+

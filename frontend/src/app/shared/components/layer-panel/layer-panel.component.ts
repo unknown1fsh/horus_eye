@@ -1,15 +1,18 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal, OnInit, OnDestroy } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { LayerStateService } from '../../services/layer-state.service';
 import { LocaleService } from '../../services/locale.service';
 import { TranslatePipe } from '../../i18n/t.pipe';
 import { LayerId, layerName } from '../../models/layer.model';
 import { SkeletonComponent } from '../skeleton/skeleton.component';
+import { ActiveDashboardService } from '../../../core/dashboard/active-dashboard.service';
+import type { DashboardId } from '../../../core/dashboard/dashboard.model';
 
 @Component({
   selector: 'app-layer-panel',
   imports: [DatePipe, DecimalPipe, TranslatePipe, SkeletonComponent],
   template: `
+    @if (totalLayers() > 0) {
     <aside class="panel" [class.collapsed]="collapsed()" [attr.aria-expanded]="!collapsed()">
       <button
         type="button"
@@ -30,12 +33,12 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
           <h2 class="title">{{ 'panel.layers.title' | t }}</h2>
           <span class="subtitle">
             {{ enabledCount() }} {{ 'panel.layers.activeCount' | t }} ·
-            {{ totalLayers }} {{ 'panel.layers.totalCount' | t }}
+            {{ totalLayers() }} {{ 'panel.layers.totalCount' | t }}
           </span>
         </header>
 
         <ul class="layer-list" role="list">
-          @for (def of definitions; track def.id) {
+          @for (def of definitions(); track def.id) {
             <li
               class="layer-row"
               [class.enabled]="state()[def.id].enabled"
@@ -102,6 +105,7 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
         </footer>
       }
     </aside>
+    }
   `,
   styles: [`
     .panel {
@@ -283,19 +287,46 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
     }
   `]
 })
-export class LayerPanelComponent {
+export class LayerPanelComponent implements OnInit, OnDestroy {
   private readonly layerState = inject(LayerStateService);
   private readonly localeService = inject(LocaleService);
+  private readonly activeDashboard = inject(ActiveDashboardService);
 
-  readonly definitions = this.layerState.definitions;
-  readonly totalLayers = this.layerState.definitions.length;
+  protected readonly currentTime = signal(Date.now());
+  private timeIntervalId: any = null;
+
+  ngOnInit(): void {
+    this.timeIntervalId = setInterval(() => {
+      this.currentTime.set(Date.now());
+    }, 1000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.timeIntervalId) {
+      clearInterval(this.timeIntervalId);
+    }
+  }
+
+  /**
+   * Optional dashboard scope. When provided, only that dashboard's layers
+   * are listed. When omitted, falls back to the currently active dashboard
+   * (so the panel can also be mounted directly in the shell).
+   */
+  readonly dashboardId = input<DashboardId | null>(null);
+
+  private readonly scope = computed<DashboardId>(
+    () => this.dashboardId() ?? this.activeDashboard.activeId()
+  );
+
+  readonly definitions = computed(() => this.layerState.definitionsFor(this.scope()));
+  readonly totalLayers = computed(() => this.definitions().length);
   readonly state = this.layerState.state;
-  readonly enabledCount = computed(() => this.layerState.enabledLayers().length);
+  readonly enabledCount = computed(() => this.layerState.enabledLayersFor(this.scope()).length);
 
   readonly collapsed = signal(false);
 
   layerLabel(id: LayerId): string {
-    const def = this.definitions.find(d => d.id === id);
+    const def = this.definitions().find(d => d.id === id);
     return def ? layerName(def, this.localeService.locale()) : id;
   }
 
@@ -313,7 +344,7 @@ export class LayerPanelComponent {
   }
 
   relativeTime(ts: number): string {
-    const diffSec = Math.floor((Date.now() - ts) / 1000);
+    const diffSec = Math.floor((this.currentTime() - ts) / 1000);
     const t = (k: string) => this.localeService.t(k);
     if (diffSec < 5) return t('panel.layers.now');
     if (diffSec < 60) return `${diffSec}${t('panel.layers.secondsAgo')}`;

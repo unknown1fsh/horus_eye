@@ -10,53 +10,75 @@ export interface GdeltEvent {
   readonly language: string | null;
 }
 
-interface GdeltArticle {
-  url?: string;
-  url_mobile?: string;
-  title?: string;
-  seendate?: string;
-  sourcecountry?: string;
-  domain?: string;
-  language?: string;
-  tone?: number | string;
-  lat?: number | string;
-  lon?: number | string;
+interface GdeltGeoJsonFeature {
+  type: 'Feature';
+  geometry?: {
+    type: 'Point';
+    coordinates?: string | number[] | any;
+  };
+  properties?: {
+    name?: string;
+    url?: string;
+    domain?: string;
+    urltone?: number | string;
+    urlpubtimedate?: string;
+  };
 }
 
-interface GdeltResponse {
-  articles?: GdeltArticle[];
+interface GdeltGeoJsonResponse {
+  type?: string;
+  features?: GdeltGeoJsonFeature[];
 }
 
-function parseSeenDate(raw: string): number {
-  // Format: 20260528T143012Z
-  if (!raw || raw.length < 15) return 0;
-  const y = Number(raw.slice(0, 4));
-  const mo = Number(raw.slice(4, 6)) - 1;
-  const d = Number(raw.slice(6, 8));
-  const h = Number(raw.slice(9, 11));
-  const mi = Number(raw.slice(11, 13));
-  const s = Number(raw.slice(13, 15));
-  return Date.UTC(y, mo, d, h, mi, s);
-}
-
-export function parseGdeltArticles(raw: GdeltResponse): GdeltEvent[] {
+export function parseGdeltArticles(raw: any): GdeltEvent[] {
   const items: GdeltEvent[] = [];
-  for (const a of raw.articles ?? []) {
-    const lat = typeof a.lat === 'string' ? parseFloat(a.lat) : a.lat;
-    const lng = typeof a.lon === 'string' ? parseFloat(a.lon) : a.lon;
-    if (lat == null || lng == null || Number.isNaN(lat) || Number.isNaN(lng)) continue;
-    const tone = typeof a.tone === 'string' ? parseFloat(a.tone) : (a.tone ?? 0);
+  const response = raw as GdeltGeoJsonResponse;
+  for (const f of response.features ?? []) {
+    const geom = f.geometry;
+    const props = f.properties;
+    if (!geom || !props || !geom.coordinates) continue;
+
+    let lat: number | null = null;
+    let lng: number | null = null;
+
+    const coords = geom.coordinates;
+    if (Array.isArray(coords)) {
+      if (coords.length >= 2) {
+        lng = typeof coords[0] === 'string' ? parseFloat(coords[0]) : (coords[0] as number);
+        lat = typeof coords[1] === 'string' ? parseFloat(coords[1]) : (coords[1] as number);
+      }
+    } else if (typeof coords === 'string') {
+      const coordsStr = coords.trim();
+      const parts = coordsStr.split(/\s+/);
+      if (parts.length >= 2) {
+        lng = parseFloat(parts[0]);
+        lat = parseFloat(parts[1]);
+      }
+    }
+
+    if (lat == null || lng == null || Number.isNaN(lng) || Number.isNaN(lat)) continue;
+
+    const toneVal = props.urltone;
+    const tone = typeof toneVal === 'string' ? parseFloat(toneVal) : (toneVal ?? 0);
+
+    let time = 0;
+    if (props.urlpubtimedate) {
+      time = Date.parse(props.urlpubtimedate);
+      if (Number.isNaN(time)) time = 0;
+    }
+
     items.push({
-      id: a.url ?? `${lat},${lng},${a.title}`,
-      title: a.title ?? '',
-      url: a.url ?? '',
-      source: a.domain ?? a.sourcecountry ?? '',
-      time: parseSeenDate(a.seendate ?? ''),
+      id: props.url ?? `${lat},${lng},${props.name}`,
+      title: props.name ?? '',
+      url: props.url ?? '',
+      source: props.domain ?? '',
+      time,
       tone: Number.isNaN(tone) ? 0 : tone,
       lat,
       lng,
-      language: a.language ?? null
+      language: null
     });
   }
   return items;
 }
+

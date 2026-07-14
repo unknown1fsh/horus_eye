@@ -34,6 +34,7 @@ interface EonetResponse {
 
 export function parseEonetStorms(raw: EonetResponse): StormItem[] {
   const items: StormItem[] = [];
+  if (!raw || !raw.events) return items;
   for (const event of raw.events) {
     if (event.closed) continue;
     const points = event.geometry.filter(g => g.type === 'Point' && Array.isArray(g.coordinates) && g.coordinates.length >= 2);

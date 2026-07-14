@@ -1,7 +1,7 @@
 export type Locale = 'tr' | 'en';
 
 export const SUPPORTED_LOCALES: readonly Locale[] = ['tr', 'en'] as const;
-export const DEFAULT_LOCALE: Locale = 'tr';
+export const DEFAULT_LOCALE: Locale = 'en';
 
 export type Dictionary = Readonly<Record<string, string>>;
 
@@ -45,6 +45,28 @@ const TR: Dictionary = {
   'locale.switcher.label': 'Dil',
   'locale.switcher.tr': 'TR',
   'locale.switcher.en': 'EN',
+
+  // Dashboard navigation
+  'nav.dashboard.world.name': 'Dünya',
+  'nav.dashboard.world.tagline': 'Jeopolitik · Çevre · Altyapı',
+  'nav.dashboard.finance.name': 'Finans',
+  'nav.dashboard.finance.tagline': 'Piyasalar · Forex · Kripto · Makro',
+  'nav.dashboard.commodity.name': 'Emtia',
+  'nav.dashboard.commodity.tagline': 'Enerji · Madencilik · Tedarik Zinciri',
+  'nav.dashboard.tech.name': 'Teknoloji',
+  'nav.dashboard.tech.tagline': 'AI · Bulut · Siber Güvenlik',
+  'nav.dashboard.comingSoonBadge': 'YAKINDA',
+  'nav.dashboard.comingSoonEyebrow': 'Yakında Geliyor',
+  'nav.dashboard.comingSoonStatus': 'Geliştirme aşamasında',
+
+  // Intelligence feed / metrics / ticker (HUD)
+  'intel.title': 'Canlı İstihbarat',
+  'intel.toggle': 'Akışı aç/kapat',
+  'intel.empty': 'Bu kategoride aktif olay yok. Soldan katman aç.',
+  'metrics.online': 'Sistem Aktif',
+  'metrics.layers': 'katman',
+  'metrics.empty': 'Hiç katman aktif değil',
+  'ticker.live': 'Canlı Akış',
 
   // Status overlay
   'status.live': 'CANLI',
@@ -124,9 +146,18 @@ const TR: Dictionary = {
   'popup.camera.streamLoading': 'Yükleniyor…',
   'popup.camera.streamError': 'Stream yüklenemedi.',
   'popup.camera.openInTab': 'Ayrı sekmede aç',
+  'popup.camera.embedBlocked': 'Bu kaynak tarayıcı içinde gömülemiyor.',
   'popup.camera.license': 'Lisans',
   'popup.camera.openSource': 'Kaynak sayfada aç ↗',
-  'popup.camera.disclaimer': 'Bu yayın yalnızca eğitim ve araştırma amacıyla görüntüleniyor; sağlayıcı şartlarına saygı gösterin.'
+  'popup.camera.disclaimer': 'Bu yayın yalnızca eğitim ve araştırma amacıyla görüntüleniyor; sağlayıcı şartlarına saygı gösterin.',
+
+  // Popup — city
+  'popup.city.title': 'Şehir Detayları',
+  'popup.city.country': 'Ülke',
+  'popup.city.population': 'Nüfus',
+  'popup.city.timezone': 'Yerel Saat',
+  'popup.city.weather': 'Hava Durumu',
+  'popup.city.footnote': 'Kaynak: Horus Eye Coğrafi Veritabanı'
 };
 
 const EN: Dictionary = {
@@ -169,6 +200,28 @@ const EN: Dictionary = {
   'locale.switcher.label': 'Language',
   'locale.switcher.tr': 'TR',
   'locale.switcher.en': 'EN',
+
+  // Dashboard navigation
+  'nav.dashboard.world.name': 'World',
+  'nav.dashboard.world.tagline': 'Geopolitical · Environment · Infrastructure',
+  'nav.dashboard.finance.name': 'Finance',
+  'nav.dashboard.finance.tagline': 'Markets · Forex · Crypto · Macro',
+  'nav.dashboard.commodity.name': 'Commodity',
+  'nav.dashboard.commodity.tagline': 'Energy · Mining · Supply Chain',
+  'nav.dashboard.tech.name': 'Tech',
+  'nav.dashboard.tech.tagline': 'AI · Cloud · Cybersecurity',
+  'nav.dashboard.comingSoonBadge': 'SOON',
+  'nav.dashboard.comingSoonEyebrow': 'Coming Soon',
+  'nav.dashboard.comingSoonStatus': 'In active development',
+
+  // Intelligence feed / metrics / ticker (HUD)
+  'intel.title': 'Live Intelligence',
+  'intel.toggle': 'Toggle feed',
+  'intel.empty': 'No active events in this category. Enable a layer at left.',
+  'metrics.online': 'Systems Online',
+  'metrics.layers': 'layers',
+  'metrics.empty': 'No layers enabled',
+  'ticker.live': 'Live Feed',
 
   // Status overlay
   'status.live': 'LIVE',
@@ -248,9 +301,18 @@ const EN: Dictionary = {
   'popup.camera.streamLoading': 'Loading…',
   'popup.camera.streamError': 'Stream failed to load.',
   'popup.camera.openInTab': 'Open in new tab',
+  'popup.camera.embedBlocked': 'This source cannot be embedded in the browser.',
   'popup.camera.license': 'License',
   'popup.camera.openSource': 'Open source page ↗',
-  'popup.camera.disclaimer': 'This stream is shown for educational and research purposes only — please respect provider terms.'
+  'popup.camera.disclaimer': 'This stream is shown for educational and research purposes only — please respect provider terms.',
+
+  // Popup — city
+  'popup.city.title': 'City Details',
+  'popup.city.country': 'Country',
+  'popup.city.population': 'Population',
+  'popup.city.timezone': 'Local Time',
+  'popup.city.weather': 'Weather',
+  'popup.city.footnote': 'Source: Horus Eye Geospatial Database'
 };
 
 export const DICTIONARIES: Readonly<Record<Locale, Dictionary>> = { tr: TR, en: EN } as const;

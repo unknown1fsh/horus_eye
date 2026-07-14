@@ -31,14 +31,22 @@ import { IssPosition } from '../../shared/models/iss.model';
 import { IssPopupComponent } from '../../shared/components/feed-popups/iss-popup.component';
 import { GdeltEvent } from '../../shared/models/gdelt.model';
 import { GdeltPopupComponent } from '../../shared/components/feed-popups/gdelt-popup.component';
-import { DisclaimerModalComponent } from '../../shared/components/disclaimer-modal/disclaimer-modal.component';
-import { LocaleSwitcherComponent } from '../../shared/components/locale-switcher/locale-switcher.component';
-import { StreamStatusComponent } from '../../shared/components/stream-status/stream-status.component';
+import { CityItem } from '../../shared/models/city.model';
+import { CityPopupComponent } from '../../shared/components/feed-popups/city-popup.component';
+import { AirQualityItem } from '../../shared/models/air-quality.model';
+import { AirQualityFeedService } from '../../shared/services/air-quality-feed.service';
+import { AirQualityPopupComponent } from '../../shared/components/feed-popups/air-quality-popup.component';
+import { SearchItem } from '../../shared/models/search-item.model';
 import { RealtimeStreamService } from '../../shared/services/realtime-stream.service';
-import { ThemeSwitcherComponent } from '../../shared/components/theme-switcher/theme-switcher.component';
+import { HudOverlayComponent } from '../../shared/components/hud/hud-overlay.component';
+import { IntelFeedPanelComponent } from '../../shared/components/intel-feed/intel-feed-panel.component';
+import { WorldMetricsComponent } from '../../shared/components/world-metrics/world-metrics.component';
+import { HeadlineTickerComponent } from '../../shared/components/headline-ticker/headline-ticker.component';
+import { IntelEvent } from '../../shared/models/intel-event.model';
+import { WORLD_DASHBOARD_ID } from './world.config';
 
 @Component({
-  selector: 'app-globe-page',
+  selector: 'app-world-page',
   imports: [
     GlobeViewerComponent,
     CountryInfoPanelComponent,
@@ -53,32 +61,30 @@ import { ThemeSwitcherComponent } from '../../shared/components/theme-switcher/t
     AircraftPopupComponent,
     IssPopupComponent,
     GdeltPopupComponent,
-    DisclaimerModalComponent,
-    LocaleSwitcherComponent,
-    StreamStatusComponent,
-    ThemeSwitcherComponent
+    CityPopupComponent,
+    AirQualityPopupComponent,
+    HudOverlayComponent,
+    IntelFeedPanelComponent,
+    WorldMetricsComponent,
+    HeadlineTickerComponent
   ],
   template: `
-    <div class="globe-page">
-      <app-disclaimer-modal />
-
-      <div class="locale-dock">
-        <app-stream-status />
-        <app-theme-switcher />
-        <app-locale-switcher />
-      </div>
+    <div class="world-page">
+      <app-hud-overlay />
 
       <app-search-bar
-        [results]="countryService.countries()"
-        [loading]="countryService.loading()"
+        [results]="searchResults()"
+        [loading]="searchLoading()"
         (searchChange)="onSearch($event)"
-        (countrySelected)="onSearchResultSelect($event)"
+        (itemSelected)="onSearchResultSelect($event)"
       />
 
       <app-globe-viewer
         #globeViewer
         [coordinates]="globeData()"
         [selectedIsoCode]="selectedIsoCode()"
+        [showCities]="showCityNames()"
+        [citiesOpacity]="citiesOpacity()"
         [cameras]="cameraFeedService.items()"
         [camerasVisible]="camerasVisible()"
         [cameraOpacity]="cameraOpacity()"
@@ -101,6 +107,9 @@ import { ThemeSwitcherComponent } from '../../shared/components/theme-switcher/t
         [gdeltEvents]="gdeltFeedService.items()"
         [gdeltVisible]="gdeltVisible()"
         [gdeltOpacity]="gdeltOpacity()"
+        [airQualityItems]="airQualityFeedService.items()"
+        [airQualityVisible]="airQualityVisible()"
+        [airQualityOpacity]="airQualityOpacity()"
         (countrySelect)="onCountrySelect($event)"
         (cameraSelect)="onCameraSelect($event)"
         (earthquakeSelect)="onEarthquakeSelect($event)"
@@ -109,6 +118,8 @@ import { ThemeSwitcherComponent } from '../../shared/components/theme-switcher/t
         (aircraftSelect)="onAircraftSelect($event)"
         (issSelect)="onIssSelect($event)"
         (gdeltSelect)="onGdeltSelect($event)"
+        (citySelect)="onCitySelect($event)"
+        (airQualitySelect)="onAirQualitySelect($event)"
         class="globe-viewer"
       />
 
@@ -122,7 +133,13 @@ import { ThemeSwitcherComponent } from '../../shared/components/theme-switcher/t
         </div>
       }
 
-      <app-layer-panel />
+      <app-layer-panel [dashboardId]="dashboardId" />
+
+      <div class="right-rail">
+        <app-world-metrics />
+        <app-intel-feed-panel (select)="onIntelSelect($event)" />
+      </div>
+      <app-headline-ticker />
 
       <app-camera-popup
         [camera]="selectedCamera()"
@@ -159,28 +176,63 @@ import { ThemeSwitcherComponent } from '../../shared/components/theme-switcher/t
         (close)="onCloseGdelt()"
       />
 
+      <app-city-popup
+        [city]="selectedCity()"
+        (close)="onCloseCity()"
+      />
+
+      <app-air-quality-popup
+        [event]="selectedAirQuality()"
+        (close)="onCloseAirQuality()"
+      />
 
       @if (selectedCountry(); as country) {
         <app-country-info-panel
           [country]="country"
+          [showCities]="showCityNames()"
+          (showCitiesChange)="onShowCitiesChange($event)"
           (close)="onClosePanel()"
         />
       }
     </div>
   `,
   styles: [`
-    .globe-page {
+    .world-page {
       width: 100%;
-      height: 100vh;
+      height: 100%;
       position: relative;
-      background: var(--bg-base, #050510);
       overflow: hidden;
-      transition: background 0.28s ease;
     }
     .globe-viewer {
       width: 100%;
       height: 100%;
       display: block;
+    }
+    .right-rail {
+      position: absolute;
+      top: 78px;
+      right: 16px;
+      bottom: 46px;
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 12;
+      pointer-events: none;
+    }
+    .right-rail > app-world-metrics {
+      display: block;
+      flex: 0 0 auto;
+      pointer-events: auto;
+    }
+    .right-rail > app-intel-feed-panel {
+      display: block;
+      flex: 1 1 auto;
+      min-height: 0;
+      pointer-events: auto;
+    }
+    @media (max-width: 820px) {
+      .right-rail { display: none; }
     }
     .status-overlay {
       position: absolute;
@@ -203,18 +255,11 @@ import { ThemeSwitcherComponent } from '../../shared/components/theme-switcher/t
     .status-overlay :is(button, a, app-error-state) {
       pointer-events: auto;
     }
-    .locale-dock {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      z-index: 14;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
   `]
 })
-export class GlobePageComponent implements OnInit {
+export class WorldPageComponent implements OnInit {
+  protected readonly dashboardId = WORLD_DASHBOARD_ID;
+
   private readonly globeViewer = viewChild<GlobeViewerComponent>('globeViewer');
   protected readonly cameraFeedService = inject(CameraFeedService);
   protected readonly earthquakeFeedService = inject(EarthquakeFeedService);
@@ -223,6 +268,7 @@ export class GlobePageComponent implements OnInit {
   protected readonly aircraftFeedService = inject(AircraftFeedService);
   protected readonly issFeedService = inject(IssFeedService);
   protected readonly gdeltFeedService = inject(GdeltFeedService);
+  protected readonly airQualityFeedService = inject(AirQualityFeedService);
   private readonly layerState = inject(LayerStateService);
   private readonly realtimeStream = inject(RealtimeStreamService);
 
@@ -236,6 +282,13 @@ export class GlobePageComponent implements OnInit {
   protected readonly selectedAircraft = signal<AircraftItem | null>(null);
   protected readonly selectedIss = signal<IssPosition | null>(null);
   protected readonly selectedGdelt = signal<GdeltEvent | null>(null);
+  protected readonly selectedCity = signal<CityItem | null>(null);
+  protected readonly selectedAirQuality = signal<AirQualityItem | null>(null);
+  protected readonly showCityNames = computed(() => this.layerState.state()['cities']?.enabled ?? false);
+  protected readonly citiesOpacity = computed(() => this.layerState.state()['cities']?.opacity ?? 0.95);
+  protected readonly searchResults = signal<SearchItem[]>([]);
+  protected readonly searchLoading = signal(false);
+  private allCities: CityItem[] = [];
 
   protected readonly camerasVisible = computed(() => this.layerState.state()['cameras'].enabled);
   protected readonly cameraOpacity = computed(() => this.layerState.state()['cameras'].opacity);
@@ -251,6 +304,8 @@ export class GlobePageComponent implements OnInit {
   protected readonly issOpacity = computed(() => this.layerState.state()['iss'].opacity);
   protected readonly gdeltVisible = computed(() => this.layerState.state()['gdelt'].enabled);
   protected readonly gdeltOpacity = computed(() => this.layerState.state()['gdelt'].opacity);
+  protected readonly airQualityVisible = computed(() => this.layerState.state()['airQuality']?.enabled ?? false);
+  protected readonly airQualityOpacity = computed(() => this.layerState.state()['airQuality']?.opacity ?? 0.9);
 
   constructor(
     protected readonly countryService: CountryService,
@@ -263,28 +318,94 @@ export class GlobePageComponent implements OnInit {
     await this.countryService.loadAll();
     await this.globeDataService.loadCoordinates();
     this.globeData.set(this.globeDataService.coordinates());
+
+    this.layerState.setLoading('cities', true);
+    fetch('geo/cities.json')
+      .then(res => {
+        if (!res.ok) throw new Error('Failed to load cities JSON');
+        return res.json() as Promise<CityItem[]>;
+      })
+      .then(data => {
+        this.allCities = data;
+        this.layerState.setCount('cities', data.length);
+        this.layerState.setLoading('cities', false);
+      })
+      .catch(err => {
+        console.error('Geospatial cities list load error:', err);
+        this.layerState.setError('cities', 'Failed to load cities');
+      });
   }
 
   protected onSearch(term: string): void {
-    void this.countryService.loadAll(term || undefined);
+    if (!term || term.trim().length < 2) {
+      this.searchResults.set([]);
+      return;
+    }
+
+    this.searchLoading.set(true);
+    const upper = term.trim().toUpperCase();
+
+    const matchedCountries = this.countryService.countries()
+      .filter(c => c.name.toUpperCase().includes(upper) || c.isoCode.toUpperCase().includes(upper))
+      .map(c => ({
+        type: 'country' as const,
+        id: c.isoCode,
+        name: c.name,
+        nameTr: c.name,
+        meta: `${c.isoCode} · ${c.continentName}`,
+        lat: c.latitude || 0,
+        lng: c.longitude || 0,
+        original: c
+      }));
+
+    const matchedCities = this.allCities
+      .filter(c => c.name.toUpperCase().includes(upper) || c.nameTr.toUpperCase().includes(upper))
+      .slice(0, 15)
+      .map(c => {
+        const countryObj = this.countryService.countries().find(co => co.isoCode === c.countryCode);
+        const countryName = countryObj ? countryObj.name : c.countryCode;
+        return {
+          type: 'city' as const,
+          id: c.name + '-' + c.countryCode,
+          name: c.name,
+          nameTr: c.nameTr,
+          meta: `Şehir / City · ${countryName}`,
+          lat: c.lat,
+          lng: c.lng,
+          original: c
+        };
+      });
+
+    this.searchResults.set([...matchedCountries, ...matchedCities]);
+    this.searchLoading.set(false);
   }
 
-  protected async onSearchResultSelect(country: Country): Promise<void> {
-    this.selectedIsoCode.set(country.isoCode);
-    await this.countryService.loadByCode(country.isoCode);
-    this.selectedCountry.set(this.countryService.selectedCountry());
+  protected async onSearchResultSelect(item: SearchItem): Promise<void> {
+    if (item.type === 'country') {
+      const country = item.original as Country;
+      this.selectedCity.set(null);
+      this.selectedIsoCode.set(country.isoCode);
+      await this.countryService.loadByCode(country.isoCode);
+      this.selectedCountry.set(this.countryService.selectedCountry());
+      this.layerState.setEnabled('cities', false);
 
-    const lat = country.latitude ?? this.selectedCountry()?.latitude;
-    const lng = country.longitude ?? this.selectedCountry()?.longitude;
-    if (lat != null && lng != null) {
-      this.globeViewer()?.flyTo(lat, lng);
+      const lat = country.latitude ?? this.selectedCountry()?.latitude;
+      const lng = country.longitude ?? this.selectedCountry()?.longitude;
+      if (lat != null && lng != null) {
+        this.globeViewer()?.flyTo(lat, lng, 1.8);
+      }
+    } else if (item.type === 'city') {
+      const city = item.original as CityItem;
+      this.onCitySelect(city);
     }
   }
 
   protected async onCountrySelect(event: { isoCode: string; name: string }): Promise<void> {
+    this.selectedCity.set(null);
     this.selectedIsoCode.set(event.isoCode);
     await this.countryService.loadByCode(event.isoCode);
     this.selectedCountry.set(this.countryService.selectedCountry());
+    this.layerState.setEnabled('cities', false);
 
     const detail = this.selectedCountry();
     if (detail?.latitude != null && detail.longitude != null) {
@@ -293,6 +414,7 @@ export class GlobePageComponent implements OnInit {
   }
 
   protected onCameraSelect(cam: CameraFeedItem): void {
+    this.selectedCity.set(null);
     this.selectedCamera.set(cam);
     this.globeViewer()?.flyTo(cam.lat, cam.lng, 1.8);
   }
@@ -302,6 +424,7 @@ export class GlobePageComponent implements OnInit {
   }
 
   protected onEarthquakeSelect(eq: EarthquakeItem): void {
+    this.selectedCity.set(null);
     this.selectedEarthquake.set(eq);
     this.globeViewer()?.flyTo(eq.lat, eq.lng, 2.2);
   }
@@ -311,6 +434,7 @@ export class GlobePageComponent implements OnInit {
   }
 
   protected onWildfireSelect(fire: WildfireItem): void {
+    this.selectedCity.set(null);
     this.selectedWildfire.set(fire);
     this.globeViewer()?.flyTo(fire.lat, fire.lng, 2.2);
   }
@@ -320,6 +444,7 @@ export class GlobePageComponent implements OnInit {
   }
 
   protected onStormSelect(storm: StormItem): void {
+    this.selectedCity.set(null);
     this.selectedStorm.set(storm);
     this.globeViewer()?.flyTo(storm.lat, storm.lng, 2.2);
   }
@@ -329,7 +454,9 @@ export class GlobePageComponent implements OnInit {
   }
 
   protected onAircraftSelect(ac: AircraftItem): void {
+    this.selectedCity.set(null);
     this.selectedAircraft.set(ac);
+    this.globeViewer()?.flyTo(ac.lat, ac.lng, 1.8);
   }
 
   protected onCloseAircraft(): void {
@@ -337,6 +464,7 @@ export class GlobePageComponent implements OnInit {
   }
 
   protected onIssSelect(iss: IssPosition): void {
+    this.selectedCity.set(null);
     this.selectedIss.set(iss);
   }
 
@@ -345,6 +473,7 @@ export class GlobePageComponent implements OnInit {
   }
 
   protected onGdeltSelect(ev: GdeltEvent): void {
+    this.selectedCity.set(null);
     this.selectedGdelt.set(ev);
     this.globeViewer()?.flyTo(ev.lat, ev.lng, 2.0);
   }
@@ -353,9 +482,65 @@ export class GlobePageComponent implements OnInit {
     this.selectedGdelt.set(null);
   }
 
+  protected onCitySelect(city: CityItem): void {
+    this.selectedCamera.set(null);
+    this.selectedEarthquake.set(null);
+    this.selectedWildfire.set(null);
+    this.selectedStorm.set(null);
+    this.selectedAircraft.set(null);
+    this.selectedIss.set(null);
+    this.selectedGdelt.set(null);
+    this.selectedCountry.set(null);
+    this.selectedIsoCode.set(null);
+
+    const countryObj = this.countryService.countries().find(co => co.isoCode === city.countryCode);
+    const countryName = countryObj ? countryObj.name : city.countryCode;
+    city.country = countryName;
+    city.countryTr = countryName;
+
+    this.selectedCity.set(city);
+    this.globeViewer()?.flyTo(city.lat, city.lng, 1.8);
+  }
+
+  protected onCloseCity(): void {
+    this.selectedCity.set(null);
+  }
+
+  protected onAirQualitySelect(item: AirQualityItem): void {
+    this.selectedCity.set(null);
+    this.selectedAirQuality.set(item);
+    this.globeViewer()?.flyTo(item.lat, item.lng, 2.0);
+  }
+
+  protected onCloseAirQuality(): void {
+    this.selectedAirQuality.set(null);
+  }
+
   protected onClosePanel(): void {
     this.selectedCountry.set(null);
     this.selectedIsoCode.set(null);
     this.countryService.clearSelection();
+  }
+
+  protected onShowCitiesChange(enabled: boolean): void {
+    this.layerState.setEnabled('cities', enabled);
+  }
+
+  /** Route a click in the live intelligence feed to the matching detail popup. */
+  protected onIntelSelect(event: IntelEvent): void {
+    switch (event.kind) {
+      case 'earthquake':
+        this.onEarthquakeSelect(event.original as EarthquakeItem);
+        break;
+      case 'wildfire':
+        this.onWildfireSelect(event.original as WildfireItem);
+        break;
+      case 'storm':
+        this.onStormSelect(event.original as StormItem);
+        break;
+      case 'gdelt':
+        this.onGdeltSelect(event.original as GdeltEvent);
+        break;
+    }
   }
 }

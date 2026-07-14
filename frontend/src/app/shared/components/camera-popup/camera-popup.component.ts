@@ -77,6 +77,20 @@ interface HlsCtor {
               @case ('jpeg-refresh') {
                 <img [src]="refreshUrl()" [alt]="cam.name" class="mjpeg" />
               }
+              @case ('http_image') {
+                @if (isVideoSnapshot(cam.streamUrl)) {
+                  <video
+                    controls
+                    muted
+                    autoplay
+                    playsinline
+                    class="video"
+                    [src]="refreshUrl()"
+                  ></video>
+                } @else {
+                  <img [src]="refreshUrl()" [alt]="cam.name" class="mjpeg" />
+                }
+              }
               @case ('youtube') {
                 <iframe
                   [src]="safeUrl()"
@@ -87,11 +101,10 @@ interface HlsCtor {
                 ></iframe>
               }
               @case ('iframe') {
-                <iframe
-                  [src]="safeUrl()"
-                  class="frame"
-                  referrerpolicy="strict-origin-when-cross-origin"
-                ></iframe>
+                <div class="overlay blocked">
+                  <span>{{ 'popup.camera.embedBlocked' | t }}</span>
+                  <a [href]="cam.streamUrl" target="_blank" rel="noopener">{{ 'popup.camera.openInTab' | t }}</a>
+                </div>
               }
             }
           </div>
@@ -291,6 +304,7 @@ export class CameraPopupComponent implements OnDestroy {
 
   protected readonly videoEl = viewChild<ElementRef<HTMLVideoElement>>('videoEl');
   protected readonly status = signal<'idle' | 'loading' | 'error'>('idle');
+  protected readonly refreshTick = signal(0);
 
   private readonly sanitizer = inject(DomSanitizer);
   private readonly localeService = inject(LocaleService);
@@ -302,14 +316,15 @@ export class CameraPopupComponent implements OnDestroy {
   }
   protected readonly safeUrl = computed<SafeResourceUrl | null>(() => {
     const cam = this.camera();
-    if (!cam) return null;
-    return this.sanitizer.bypassSecurityTrustResourceUrl(cam.streamUrl);
+    if (!cam || cam.type !== 'youtube') return null;
+    return this.sanitizer.bypassSecurityTrustResourceUrl(this.youtubeEmbedUrl(cam.streamUrl));
   });
   protected readonly refreshUrl = computed(() => {
     const cam = this.camera();
+    const tick = this.refreshTick();
     if (!cam) return '';
     const sep = cam.streamUrl.includes('?') ? '&' : '?';
-    return `${cam.streamUrl}${sep}_t=${Math.floor(Date.now() / 5000)}`;
+    return `${cam.streamUrl}${sep}_t=${tick}`;
   });
 
   private hls: HlsLike | null = null;
@@ -324,6 +339,15 @@ export class CameraPopupComponent implements OnDestroy {
       this.status.set('loading');
       void this.attachHls(cam.streamUrl, video);
     });
+
+    effect(onCleanup => {
+      const cam = this.camera();
+      if (!cam || !this.isRefreshable(cam.type)) return;
+
+      this.refreshTick.set(0);
+      const timer = setInterval(() => this.refreshTick.update(value => value + 1), 5000);
+      onCleanup(() => clearInterval(timer));
+    });
   }
 
   ngOnDestroy(): void {
@@ -334,6 +358,29 @@ export class CameraPopupComponent implements OnDestroy {
     if (event.target === event.currentTarget) {
       this.close.emit();
     }
+  }
+
+  private youtubeEmbedUrl(url: string): string {
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname.includes('youtube.com')) {
+        const videoId = parsed.searchParams.get('v');
+        if (videoId) return `https://www.youtube.com/embed/${videoId}`;
+        const embedMatch = parsed.pathname.match(/\/embed\/([A-Za-z0-9_-]+)/);
+        if (embedMatch) return `https://www.youtube.com/embed/${embedMatch[1]}`;
+      }
+      if (parsed.hostname === 'youtu.be') {
+        const videoId = parsed.pathname.split('/').filter(Boolean)[0];
+        if (videoId) return `https://www.youtube.com/embed/${videoId}`;
+      }
+    } catch {
+      // fall back to the original URL below.
+    }
+    return url;
+  }
+
+  protected isVideoSnapshot(url: string): boolean {
+    return /\.mp4(\?|$)/i.test(url) || /format=mp4/i.test(url) || /\/video\//i.test(url);
   }
 
   private async attachHls(url: string, video: HTMLVideoElement): Promise<void> {
@@ -369,6 +416,10 @@ export class CameraPopupComponent implements OnDestroy {
       this.hlsModulePromise = import('hls.js').then(m => (m.default ?? m) as unknown as HlsCtor);
     }
     return this.hlsModulePromise;
+  }
+
+  private isRefreshable(type: CameraFeedItem['type']): boolean {
+    return type === 'jpeg-refresh' || type === 'http_image';
   }
 
   private disposeHls(): void {

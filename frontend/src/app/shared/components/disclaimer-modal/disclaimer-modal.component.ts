@@ -73,8 +73,8 @@ const FEED_SOURCES: readonly FeedSourceEntry[] = [
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(8px);
+      background: rgba(8, 12, 22, 0.88);
+      backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -84,35 +84,37 @@ const FEED_SOURCES: readonly FeedSourceEntry[] = [
     .modal {
       width: min(720px, 100%);
       max-height: calc(100vh - 48px);
-      background: var(--bg-elev-2, linear-gradient(180deg, rgba(12, 22, 36, 0.96), rgba(6, 12, 22, 0.96)));
-      border: 1px solid var(--panel-border, rgba(0, 212, 255, 0.22));
+      background: var(--bg-elev-1, rgba(15, 23, 42, 0.94));
+      border: 1px solid var(--panel-border, rgba(255, 255, 255, 0.1));
       border-radius: 16px;
-      color: var(--fg-base, #e8eef5);
-      box-shadow: var(--panel-shadow, 0 24px 64px rgba(0, 0, 0, 0.55));
+      color: var(--fg-base, #cbd5e1);
+      box-shadow: var(--panel-shadow, 0 12px 40px rgba(0, 0, 0, 0.5));
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      z-index: 1;
     }
     header {
       padding: 22px 28px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid var(--panel-border, rgba(255, 255, 255, 0.1));
     }
     .badge {
       display: inline-block;
       font-size: 11px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--accent-cyan, #00d4ff);
-      background: rgba(0, 212, 255, 0.12);
+      color: var(--accent-cyan, #0ea5e9);
+      background: rgba(14, 165, 233, 0.12);
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 10px;
+      border: 1px solid rgba(14, 165, 233, 0.2);
     }
     h2 {
       margin: 0;
       font-size: 22px;
       font-weight: 700;
-      color: var(--fg-strong, #f3f8fb);
+      color: var(--fg-strong, #ffffff);
     }
     .body {
       padding: 18px 28px;
@@ -121,22 +123,22 @@ const FEED_SOURCES: readonly FeedSourceEntry[] = [
       font-size: 14px;
       line-height: 1.55;
     }
-    .body p { margin: 0 0 12px; color: #c5d2dd; }
-    .body strong { color: #ffffff; }
+    .body p { margin: 0 0 12px; color: var(--fg-base); }
+    .body strong { color: var(--fg-strong); }
     .rules {
       margin: 12px 0 18px;
       padding-left: 18px;
-      color: #c5d2dd;
+      color: var(--fg-base);
     }
     .rules li { margin-bottom: 6px; }
     .sources {
       margin-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      border-top: 1px solid var(--panel-border, rgba(255, 255, 255, 0.1));
       padding-top: 14px;
     }
     .sources summary {
       cursor: pointer;
-      color: #00d4ff;
+      color: var(--accent-cyan, #0ea5e9);
       font-weight: 600;
       font-size: 13px;
       letter-spacing: 0.03em;
@@ -154,16 +156,16 @@ const FEED_SOURCES: readonly FeedSourceEntry[] = [
       display: flex;
       gap: 6px;
       align-items: center;
-      color: #c5d2dd;
+      color: var(--fg-base);
     }
-    .src-name { font-weight: 500; color: #e8eef5; }
+    .src-name { font-weight: 500; color: var(--fg-strong); }
     .src-license {
       margin-left: auto;
-      color: #7a90a3;
+      color: var(--fg-muted);
       font-size: 11px;
     }
     .sources a {
-      color: #00d4ff;
+      color: var(--accent-cyan);
       text-decoration: none;
     }
     footer {
@@ -172,30 +174,31 @@ const FEED_SOURCES: readonly FeedSourceEntry[] = [
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
-      background: rgba(0, 0, 0, 0.18);
+      border-top: 1px solid var(--panel-border, rgba(255, 255, 255, 0.1));
+      background: rgba(0, 0, 0, 0.25);
     }
     .remember {
       display: flex;
       align-items: center;
       gap: 8px;
       font-size: 12px;
-      color: #8a9aae;
+      color: var(--fg-muted);
       cursor: pointer;
     }
     .accept {
-      background: linear-gradient(180deg, #00d4ff, #007aaa);
+      background: linear-gradient(180deg, var(--accent-cyan), #0284c7);
       border: 0;
-      color: #002030;
+      color: #ffffff;
       padding: 10px 22px;
       border-radius: 10px;
       cursor: pointer;
       font-weight: 700;
       font-size: 14px;
-      box-shadow: 0 6px 18px rgba(0, 212, 255, 0.28);
-      transition: transform 0.12s ease;
+      font-family: inherit;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+      transition: all 0.15s ease;
     }
-    .accept:hover { transform: translateY(-1px); }
+    .accept:hover { transform: translateY(-1px); filter: brightness(1.1); }
     .accept:active { transform: translateY(0); }
 
     @media (max-width: 600px) {

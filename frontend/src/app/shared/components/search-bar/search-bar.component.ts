@@ -1,6 +1,6 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Country } from '../../models/country.model';
+import { SearchItem } from '../../models/search-item.model';
 import { TranslatePipe } from '../../i18n/t.pipe';
 import { LocaleService } from '../../services/locale.service';
 import { SkeletonComponent } from '../skeleton/skeleton.component';
@@ -43,15 +43,15 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
           } @else if (results().length === 0) {
             <li class="search-result-item muted">{{ 'search.noResults' | t }}</li>
           } @else {
-            @for (country of results(); track country.isoCode; let i = $index) {
+            @for (item of results(); track item.id; let i = $index) {
               <li
                 role="option"
                 class="search-result-item"
                 [class.active]="i === highlightedIndex()"
-                (mousedown)="selectCountry(country)"
+                (mousedown)="selectItem(item)"
               >
-                <span class="country-name">{{ country.name }}</span>
-                <span class="country-meta">{{ country.isoCode }} · {{ country.continentName }}</span>
+                <span class="country-name">{{ isEn() ? item.name : item.nameTr }}</span>
+                <span class="country-meta">{{ item.meta }}</span>
               </li>
             }
           }
@@ -62,7 +62,7 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
   styles: [`
     .search-container {
       position: absolute;
-      top: 20px;
+      top: 80px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 20;
@@ -151,23 +151,26 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
   `]
 })
 export class SearchBarComponent {
-  readonly results = input<Country[]>([]);
+  readonly results = input<SearchItem[]>([]);
   readonly loading = input(false);
 
   readonly searchChange = output<string>();
-  readonly countrySelected = output<Country>();
+  readonly itemSelected = output<SearchItem>();
 
   private readonly localeService = inject(LocaleService);
+
+  // Derived reactively from the locale signal. Must be computed (not a method
+  // that writes a signal) — writing during template render throws NG0600 and
+  // aborts change detection for the whole view tree.
+  protected readonly isEn = computed(() => this.localeService.locale() === 'en');
+  protected readonly placeholder = computed(() => {
+    this.localeService.locale(); // re-evaluate on language change
+    return this.localeService.t('search.placeholder');
+  });
 
   protected searchTerm = '';
   protected readonly dropdownOpen = signal(false);
   protected readonly highlightedIndex = signal(0);
-
-  protected placeholder(): string {
-    // Read locale signal to make the placeholder reactive to language switches.
-    this.localeService.locale();
-    return this.localeService.t('search.placeholder');
-  }
 
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -182,10 +185,16 @@ export class SearchBarComponent {
 
   protected onKeydown(event: KeyboardEvent): void {
     const items = this.results();
-    if (!this.dropdownOpen() || items.length === 0) {
-      if (event.key === 'Escape') {
-        this.dropdownOpen.set(false);
+    if (event.key === 'Escape') {
+      this.dropdownOpen.set(false);
+      const target = event.target as HTMLInputElement;
+      if (target) {
+        target.blur();
       }
+      return;
+    }
+
+    if (!this.dropdownOpen() || items.length === 0) {
       return;
     }
 
@@ -199,16 +208,30 @@ export class SearchBarComponent {
       event.preventDefault();
       const idx = this.highlightedIndex();
       if (items[idx]) {
-        this.selectCountry(items[idx]);
+        this.selectItem(items[idx]);
       }
-    } else if (event.key === 'Escape') {
-      this.dropdownOpen.set(false);
     }
   }
 
-  protected selectCountry(country: Country): void {
-    this.searchTerm = country.name;
+  protected selectItem(item: SearchItem): void {
+    this.searchTerm = this.localeService.locale() === 'en' ? item.name : item.nameTr;
     this.dropdownOpen.set(false);
-    this.countrySelected.emit(country);
+    this.itemSelected.emit(item);
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  handleGlobalKeyDown(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+      return;
+    }
+    if (event.key === '/' || event.key === 'f' || event.key === 'F') {
+      event.preventDefault();
+      const inputEl = document.querySelector('.search-input') as HTMLInputElement;
+      if (inputEl) {
+        inputEl.focus();
+        inputEl.select();
+      }
+    }
   }
 }

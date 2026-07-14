@@ -1,4 +1,4 @@
-export type CameraStreamType = 'hls' | 'mjpeg' | 'youtube' | 'iframe' | 'jpeg-refresh';
+export type CameraStreamType = 'hls' | 'mjpeg' | 'youtube' | 'iframe' | 'jpeg-refresh' | 'http_image';
 
 export interface CameraFeedItem {
   readonly id: string;

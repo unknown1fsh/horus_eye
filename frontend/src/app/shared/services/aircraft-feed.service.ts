@@ -45,6 +45,7 @@ export class AircraftFeedService {
         throw new Error(`OpenSky fetch failed: ${res.status}`);
       }
       const json = await res.json();
+      if (json && json.error) throw new Error(json.error);
       const items = parseOpenSkyStates(json);
       this._items.set(items);
       this.layerState.setCount('aircraft', items.length);

@@ -42,6 +42,7 @@ export class GdeltFeedService {
       const res = await fetch(ENDPOINT, { signal: controller.signal, cache: 'no-store' });
       if (!res.ok) throw new Error(`GDELT fetch failed: ${res.status}`);
       const json = await res.json();
+      if (json && json.error) throw new Error(json.error);
       const items = parseGdeltArticles(json);
       this._items.set(items);
       this.layerState.setCount('gdelt', items.length);

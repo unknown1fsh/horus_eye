@@ -5,8 +5,9 @@ import {
   LayerId,
   LayerRuntimeState
 } from '../models/layer.model';
+import type { DashboardId } from '../../core/dashboard/dashboard.model';
 
-const STORAGE_KEY = 'horus-eye.layer-state.v1';
+const STORAGE_KEY = 'horus-eye.layer-state.v2';
 
 interface PersistedLayerState {
   enabled?: boolean;
@@ -25,6 +26,19 @@ export class LayerStateService {
   readonly enabledLayers = computed(() =>
     this.definitions.filter(d => this._state()[d.id].enabled)
   );
+
+  /** Layer definitions that belong to the given dashboard. */
+  definitionsFor(dashboardId: DashboardId): readonly LayerDefinition[] {
+    return this.definitions.filter(d => d.dashboards.includes(dashboardId));
+  }
+
+  /** Enabled layers scoped to a dashboard. */
+  enabledLayersFor(dashboardId: DashboardId): LayerDefinition[] {
+    const snapshot = this._state();
+    return this.definitions.filter(
+      d => d.dashboards.includes(dashboardId) && snapshot[d.id].enabled
+    );
+  }
 
   setEnabled(id: LayerId, enabled: boolean): void {
     this.update(id, prev => ({ ...prev, enabled }));

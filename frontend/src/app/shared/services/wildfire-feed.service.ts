@@ -3,7 +3,7 @@ import { WildfireItem, parseEonetWildfires } from '../models/wildfire.model';
 import { LayerStateService } from './layer-state.service';
 
 const REFRESH_INTERVAL_MS = 5 * 60_000;
-const ENDPOINT = 'https://eonet.gsfc.nasa.gov/api/v3/events?category=wildfires&status=open&limit=200';
+const ENDPOINT = '/api/v1/feeds/wildfires';
 
 @Injectable({ providedIn: 'root' })
 export class WildfireFeedService {
@@ -43,6 +43,7 @@ export class WildfireFeedService {
       const res = await fetch(ENDPOINT, { signal: controller.signal, cache: 'no-store' });
       if (!res.ok) throw new Error(`EONET wildfires fetch failed: ${res.status}`);
       const json = await res.json();
+      if (json && json.error) throw new Error(json.error);
       const items = parseEonetWildfires(json);
       this._items.set(items);
       this.layerState.setCount('wildfires', items.length);

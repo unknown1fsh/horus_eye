@@ -4,10 +4,19 @@
   "private": true,
   "description": "Horus Eye — 3D Dünya Küresi Görselleştirme",
   "scripts": {
-    "dev:full": "concurrently -n backend,frontend -c blue,green \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:full": "node scripts/preflight.mjs && concurrently --kill-others-on-fail --names backend,frontend --prefix-colors blue,green --prefix \"[{name}]\" \"npm:dev:backend\" \"npm:dev:frontend\"",
     "dev:backend": "cd backend && mvn spring-boot:run",
     "dev:frontend": "cd frontend && npm run dev",
-    "install:frontend": "cd frontend && npm install"
+    "dev:preflight": "node scripts/preflight.mjs",
+    "db:start": "net start postgresql-x64-18 && net start Memurai",
+    "db:stop": "net stop Memurai && net stop postgresql-x64-18",
+    "db:status": "node scripts/preflight.mjs",
+    "docker:up": "docker compose --env-file .env -f docker/docker-compose.yml up -d --wait postgres redis",
+    "docker:down": "docker compose --env-file .env -f docker/docker-compose.yml down",
+    "docker:logs": "docker compose --env-file .env -f docker/docker-compose.yml logs -f",
+    "build:frontend": "cd frontend && npm run build",
+    "install:frontend": "cd frontend && npm install",
+    "install:all": "npm install && cd frontend && npm install"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

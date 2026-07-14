@@ -22,6 +22,17 @@ import { CountryDetail } from '../../models/country.model';
           <p class="native-name">{{ c.nativeName }}</p>
         }
 
+        <div class="filter-section">
+          <label class="checkbox-container">
+            <input
+              type="checkbox"
+              [checked]="showCities()"
+              (change)="onToggleCities($event)"
+            />
+            <span class="checkbox-label">Şehir İsimlerini Göster / Show Cities</span>
+          </label>
+        </div>
+
         <div class="info-grid">
           @if (c.capital) {
             <div class="info-item">
@@ -110,7 +121,7 @@ import { CountryDetail } from '../../models/country.model';
       padding: 24px;
       overflow-y: auto;
       color: #f0f4f8;
-      z-index: 10;
+      z-index: 13;
     }
     .close-btn {
       position: absolute;
@@ -156,6 +167,31 @@ import { CountryDetail } from '../../models/country.model';
       font-size: 14px;
       color: #8899aa;
       margin: 0 0 20px 0;
+    }
+    .filter-section {
+      margin: -8px 0 20px 0;
+      padding: 12px 14px;
+      background: rgba(14, 165, 233, 0.08);
+      border: 1px solid rgba(14, 165, 233, 0.2);
+      border-radius: 10px;
+    }
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-container input {
+      accent-color: #0ea5e9;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    .checkbox-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #cfe2ee;
     }
     .info-grid {
       display: grid;
@@ -217,5 +253,13 @@ import { CountryDetail } from '../../models/country.model';
 })
 export class CountryInfoPanelComponent {
   readonly country = input<CountryDetail | null>(null);
+  readonly showCities = input(false);
   readonly close = output<void>();
+  readonly showCitiesChange = output<boolean>();
+
+  protected onToggleCities(event: Event): void {
+    const isChecked = (event.target as HTMLInputElement).checked;
+    this.showCitiesChange.emit(isChecked);
+  }
 }
+

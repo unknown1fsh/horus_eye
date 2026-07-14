@@ -3,7 +3,7 @@ import { StormItem, parseEonetStorms } from '../models/storm.model';
 import { LayerStateService } from './layer-state.service';
 
 const REFRESH_INTERVAL_MS = 10 * 60_000;
-const ENDPOINT = 'https://eonet.gsfc.nasa.gov/api/v3/events?category=severeStorms&status=open&limit=100';
+const ENDPOINT = '/api/v1/feeds/storms';
 
 @Injectable({ providedIn: 'root' })
 export class StormFeedService {
@@ -41,6 +41,7 @@ export class StormFeedService {
       const res = await fetch(ENDPOINT, { signal: controller.signal, cache: 'no-store' });
       if (!res.ok) throw new Error(`EONET storms fetch failed: ${res.status}`);
       const json = await res.json();
+      if (json && json.error) throw new Error(json.error);
       const items = parseEonetStorms(json);
       this._items.set(items);
       this.layerState.setCount('storms', items.length);
