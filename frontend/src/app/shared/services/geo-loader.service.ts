@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { CityItem } from '../models/city.model';
 import { CountryFeature, CountryFeatureCollection, GeoLod } from '../models/geo-feature.model';
 
 interface LodConfig {
@@ -16,6 +17,7 @@ export class GeoLoaderService {
 
   private readonly cache = new Map<GeoLod, CountryFeatureCollection>();
   private readonly inflight = new Map<GeoLod, Promise<CountryFeatureCollection>>();
+  private citiesRequest: Promise<readonly CityItem[]> | undefined;
 
   private readonly _loadedLods = signal<Set<GeoLod>>(new Set());
   readonly loadedLods = this._loadedLods.asReadonly();
@@ -37,7 +39,7 @@ export class GeoLoaderService {
     const promise = fetch(config.url, { cache: 'force-cache' })
       .then(r => {
         if (!r.ok) throw new Error(`GeoJSON ${lod} fetch failed: ${r.status}`);
-        return r.json() as Promise<CountryFeatureCollection>;
+        return lod === '10m' ? this.readDetailedLod(r) : r.json() as Promise<CountryFeatureCollection>;
       })
       .then(collection => {
         this.cache.set(lod, collection);
@@ -54,6 +56,51 @@ export class GeoLoaderService {
 
     this.inflight.set(lod, promise);
     return promise;
+  }
+
+  loadCities(): Promise<readonly CityItem[]> {
+    return this.citiesRequest ??= fetch('geo/cities.json', { cache: 'force-cache' })
+      .then(response => {
+        if (!response.ok) throw new Error(`Cities fetch failed: ${response.status}`);
+        return response.json() as Promise<CityItem[]>;
+      })
+      .catch(error => {
+        this.citiesRequest = undefined;
+        throw error;
+      });
+  }
+
+  private async readDetailedLod(response: Response): Promise<CountryFeatureCollection> {
+    const geoJson = await response.blob();
+    if (typeof Worker !== 'undefined') {
+      try {
+        const worker = new Worker(new URL('../components/globe-viewer/country-geojson.worker', import.meta.url), { type: 'module' });
+        try {
+          const features: CountryFeature[] = [];
+          return await new Promise<CountryFeatureCollection>((resolve, reject) => {
+            worker.onmessage = ({ data }: MessageEvent<CountryFeature | null | false>) => {
+              if (data === false) reject(new Error('Could not parse detailed GeoJSON'));
+              else if (data === null) resolve({ type: 'FeatureCollection', features });
+              else features.push(data);
+            };
+            worker.onerror = reject;
+            worker.onmessageerror = reject;
+            worker.postMessage(geoJson);
+          });
+        } finally {
+          worker.terminate();
+        }
+      } catch {
+        // Use idle time when the worker cannot start or complete.
+      }
+    }
+
+    const json = await geoJson.text();
+    await new Promise<void>(resolve => {
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(() => resolve(), { timeout: 500 });
+      else setTimeout(resolve, 0);
+    });
+    return JSON.parse(json) as CountryFeatureCollection;
   }
 
   getCached(lod: GeoLod): CountryFeatureCollection | null {
