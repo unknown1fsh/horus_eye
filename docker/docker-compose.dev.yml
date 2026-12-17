@@ -1,0 +1,15 @@
+# Geliştirme override'ı — prod-güvenli docker-compose.yml üzerine bindirilir:
+#   docker compose --env-file .env -f docker/docker-compose.yml -f docker/docker-compose.dev.yml up -d --wait postgres redis
+# Sadece geliştirme ortamında Postgres/Redis/backend portlarını host'a açar.
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+
+  redis:
+    ports:
+      - "6379:6379"
+
+  backend:
+    ports:
+      - "8080:8080"

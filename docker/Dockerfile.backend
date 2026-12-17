@@ -1,11 +1,16 @@
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM eclipse-temurin:21.0.5_11-jdk-alpine AS build
 WORKDIR /app
 COPY backend/pom.xml .
 COPY backend/src ./src
 RUN apk add --no-cache maven && mvn clean package -DskipTests
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:21.0.5_11-jre-alpine
 WORKDIR /app
+RUN addgroup -S horus && adduser -S -G horus horus
 COPY --from=build /app/target/*.jar app.jar
+RUN chown horus:horus /app/app.jar
+USER horus
 EXPOSE 8080
+HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=10 \
+    CMD wget -qO- http://localhost:8080/actuator/health | grep -q '"UP"' || exit 1
 ENTRYPOINT ["java", "-jar", "app.jar"]
