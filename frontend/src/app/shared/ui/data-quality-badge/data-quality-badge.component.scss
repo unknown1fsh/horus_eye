@@ -1,0 +1,11 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+
+.quality-badge-trigger {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  cursor: help;
+}

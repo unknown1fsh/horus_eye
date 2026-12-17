@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+.ui-panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  color: var(--fg-base);
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    border-color var(--motion-base) var(--ease-standard),
+    box-shadow var(--motion-base) var(--ease-standard);
+}
+
+.ui-panel.padded {
+  padding: var(--space-6);
+}
+
+.ui-panel.elevated {
+  background: var(--panel-bg-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.ui-panel.accent-gold {
+  border-color: var(--accent-gold-border);
+  box-shadow: var(--shadow-md), var(--shadow-gold);
+}
+
+.ui-panel.accent-lapis {
+  border-color: var(--accent-lapis-border);
+}
+
+.ui-panel.accent-danger {
+  border-color: var(--accent-danger-border);
+}

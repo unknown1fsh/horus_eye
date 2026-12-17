@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+.stale-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--accent-warning-soft);
+  border: 1px solid var(--accent-warning-border);
+  color: var(--fg-strong);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.stale-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-warning);
+  flex-shrink: 0;
+}
+
+.stale-text {
+  font-weight: 500;
+  flex: 1;
+  min-width: 0;
+}
+
+.stale-retry {
+  flex-shrink: 0;
+}

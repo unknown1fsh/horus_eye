@@ -1,0 +1,16 @@
+<span
+  class="ui-badge"
+  [class]="'tone-' + variant().toLowerCase()"
+  [attr.title]="tooltip()"
+>
+  @if (variant() === 'LIVE' || pulse()) {
+    <span class="dot" aria-hidden="true"></span>
+  }
+  <span class="text">
+    @if (label()) {
+      {{ label() }}
+    } @else {
+      <ng-content />
+    }
+  </span>
+</span>

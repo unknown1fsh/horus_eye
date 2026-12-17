@@ -1,0 +1,11 @@
+@if (mapped(); as badge) {
+  @if (badge.tooltip) {
+    <app-ui-tooltip [text]="badge.tooltip" [placement]="placement()">
+      <span class="quality-badge-trigger" tabindex="0">
+        <app-ui-badge [variant]="badge.variant" [label]="badge.label" [tooltip]="badge.tooltip" />
+      </span>
+    </app-ui-tooltip>
+  } @else {
+    <app-ui-badge [variant]="badge.variant" [label]="badge.label" />
+  }
+}

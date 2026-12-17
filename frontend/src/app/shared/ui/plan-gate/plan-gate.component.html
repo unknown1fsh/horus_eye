@@ -1,0 +1,31 @@
+@if (allowed()) {
+  <ng-content />
+} @else if (variant() === 'compact') {
+  <a
+    class="gate-compact"
+    routerLink="/pricing"
+    [attr.title]="'gate.unlockTooltip' | t"
+    [attr.aria-label]="(label() ? label() + ' — ' : '') + ('gate.proBadge' | t)"
+  >
+    <svg class="lock-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.6" />
+      <path d="M7 9 V6.5 A3 3 0 0 1 13 6.5 V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+    </svg>
+    @if (label()) {
+      <span class="gate-label">{{ label() }}</span>
+    }
+    <span class="pro-tag">{{ 'gate.proShort' | t }}</span>
+  </a>
+} @else {
+  <div class="gate-card" role="region" [attr.aria-label]="label() ?? ('gate.proBadge' | t)">
+    <div class="gate-card-head">
+      <svg class="lock-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.6" />
+        <path d="M7 9 V6.5 A3 3 0 0 1 13 6.5 V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <span class="gate-card-title">{{ label() ?? ('gate.lockedTitle' | t) }}</span>
+    </div>
+    <p class="gate-card-desc">{{ 'gate.proBadge' | t }}</p>
+    <a class="gate-card-cta" routerLink="/pricing">{{ 'gate.viewPlans' | t }}</a>
+  </div>
+}

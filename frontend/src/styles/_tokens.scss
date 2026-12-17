@@ -1,0 +1,215 @@
+// Horus Eye Design System — Tokens
+// Theme: "Eye of Horus watches Earth from the night sky"
+// Dark: Obsidian Night Sky · Lapis Lazuli · Egyptian Gold · Coral-Red Alert
+// Light: Warm Papyrus · Deep Lapis · Burnished Gold · Crimson Alert
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  // Surfaces & Backgrounds
+  --bg-base: #05070d;
+  --bg-surface: #0b101d;
+  --bg-elev-1: rgba(13, 19, 34, 0.88);
+  --bg-elev-2: rgba(20, 29, 50, 0.94);
+  --bg-elev-3: rgba(28, 40, 68, 0.96);
+  --bg-overlay: rgba(3, 5, 11, 0.82);
+
+  // Panels & Borders
+  --panel-bg: rgba(10, 15, 28, 0.80);
+  --panel-bg-strong: rgba(10, 15, 28, 0.94);
+  --panel-border: rgba(212, 165, 55, 0.18);
+  --border-subtle: rgba(226, 232, 240, 0.10);
+  --border-strong: rgba(212, 165, 55, 0.36);
+
+  // Typography / Foreground (WCAG AA >= 4.5:1 against #05070d and #0b101d)
+  --fg-strong: #f6f3ea;
+  --fg-base: #d4dce8;
+  --fg-muted: #93a3ba;
+  --fg-on-lapis: #ffffff;
+  --fg-on-gold: #0a0c12;
+  --fg-on-danger: #ffffff;
+
+  // Brand & Semantic Accents
+  --accent-lapis: #2d6cdf;
+  --accent-lapis-bright: #5b93ff;
+  --accent-lapis-soft: rgba(45, 108, 223, 0.18);
+  --accent-lapis-border: rgba(91, 147, 255, 0.38);
+
+  --accent-gold: #d4a537;
+  --accent-gold-bright: #ecc563;
+  --accent-gold-soft: rgba(212, 165, 55, 0.15);
+  --accent-gold-border: rgba(212, 165, 55, 0.42);
+
+  --accent-danger: #e5484d;
+  --accent-danger-soft: rgba(229, 72, 77, 0.16);
+  --accent-danger-border: rgba(229, 72, 77, 0.42);
+
+  --accent-success: #2ea072;
+  --accent-success-soft: rgba(46, 160, 114, 0.16);
+  --accent-success-border: rgba(46, 160, 114, 0.38);
+
+  --accent-warning: #e09f3e;
+  --accent-warning-soft: rgba(224, 159, 62, 0.16);
+  --accent-warning-border: rgba(224, 159, 62, 0.40);
+
+  // Shadows
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.36);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.52);
+  --shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.68);
+  --shadow-gold: 0 6px 24px rgba(212, 165, 55, 0.22);
+  --shadow-lapis: 0 6px 24px rgba(45, 108, 223, 0.28);
+
+  // Focus Ring
+  --focus-ring: #ecc563;
+  --focus-ring-offset: #05070d;
+
+  // Scrollbar
+  --scrollbar-thumb: rgba(212, 165, 55, 0.22);
+  --scrollbar-thumb-hover: rgba(212, 165, 55, 0.42);
+
+  // Skeleton
+  --skeleton-base: rgba(226, 232, 240, 0.06);
+  --skeleton-highlight: rgba(212, 165, 55, 0.14);
+
+  // Legacy Aliases (keeps untouched feature dashboards & popups coherent)
+  --panel-shadow: var(--shadow-md);
+  --accent-cyan: var(--accent-lapis-bright);
+  --accent-amber: var(--accent-gold);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  // Surfaces & Backgrounds (Warm Papyrus)
+  --bg-base: #f5efe2;
+  --bg-surface: #fbf8f1;
+  --bg-elev-1: rgba(251, 248, 241, 0.94);
+  --bg-elev-2: rgba(243, 236, 221, 0.96);
+  --bg-elev-3: rgba(235, 226, 206, 0.98);
+  --bg-overlay: rgba(17, 24, 39, 0.54);
+
+  // Panels & Borders
+  --panel-bg: rgba(251, 248, 241, 0.88);
+  --panel-bg-strong: rgba(251, 248, 241, 0.96);
+  --panel-border: rgba(140, 101, 20, 0.22);
+  --border-subtle: rgba(20, 30, 48, 0.12);
+  --border-strong: rgba(140, 101, 20, 0.44);
+
+  // Typography / Foreground (WCAG AA >= 4.5:1 on #f5efe2 and #fbf8f1)
+  --fg-strong: #101828;
+  --fg-base: #283548;
+  --fg-muted: #4b5a70;
+  --fg-on-lapis: #ffffff;
+  --fg-on-gold: #ffffff;
+  --fg-on-danger: #ffffff;
+
+  // Brand & Semantic Accents
+  --accent-lapis: #1d4ed8;
+  --accent-lapis-bright: #1e40af;
+  --accent-lapis-soft: rgba(29, 78, 216, 0.10);
+  --accent-lapis-border: rgba(29, 78, 216, 0.30);
+
+  --accent-gold: #8c6514;
+  --accent-gold-bright: #a37618;
+  --accent-gold-soft: rgba(140, 101, 20, 0.12);
+  --accent-gold-border: rgba(140, 101, 20, 0.35);
+
+  --accent-danger: #c82333;
+  --accent-danger-soft: rgba(200, 35, 51, 0.10);
+  --accent-danger-border: rgba(200, 35, 51, 0.32);
+
+  --accent-success: #16794f;
+  --accent-success-soft: rgba(22, 121, 79, 0.10);
+  --accent-success-border: rgba(22, 121, 79, 0.32);
+
+  --accent-warning: #9a6209;
+  --accent-warning-soft: rgba(154, 98, 9, 0.12);
+  --accent-warning-border: rgba(154, 98, 9, 0.32);
+
+  // Shadows
+  --shadow-sm: 0 2px 8px rgba(24, 28, 40, 0.06);
+  --shadow-md: 0 10px 28px rgba(24, 28, 40, 0.10);
+  --shadow-lg: 0 20px 48px rgba(24, 28, 40, 0.16);
+  --shadow-gold: 0 6px 20px rgba(140, 101, 20, 0.18);
+  --shadow-lapis: 0 6px 20px rgba(29, 78, 216, 0.18);
+
+  // Focus Ring
+  --focus-ring: #1d4ed8;
+  --focus-ring-offset: #f5efe2;
+
+  // Scrollbar
+  --scrollbar-thumb: rgba(140, 101, 20, 0.24);
+  --scrollbar-thumb-hover: rgba(140, 101, 20, 0.44);
+
+  // Skeleton
+  --skeleton-base: rgba(16, 24, 40, 0.08);
+  --skeleton-highlight: rgba(140, 101, 20, 0.14);
+
+  // Legacy Aliases
+  --panel-shadow: var(--shadow-md);
+  --accent-cyan: var(--accent-lapis);
+  --accent-amber: var(--accent-gold);
+}
+
+:root {
+  // Typography Families
+  --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  // Type Scale (min readable >= 12px)
+  --text-xs: 0.75rem;     // 12px
+  --text-sm: 0.875rem;    // 14px
+  --text-base: 1rem;      // 16px
+  --text-lg: 1.125rem;    // 18px
+  --text-xl: 1.375rem;    // 22px
+  --text-2xl: 1.75rem;    // 28px
+  --text-3xl: 2.375rem;   // 38px
+  --text-4xl: 3.25rem;    // 52px
+
+  // Spacing Scale
+  --space-1: 0.25rem;     // 4px
+  --space-2: 0.5rem;      // 8px
+  --space-3: 0.75rem;     // 12px
+  --space-4: 1rem;        // 16px
+  --space-5: 1.25rem;     // 20px
+  --space-6: 1.5rem;      // 24px
+  --space-8: 2rem;        // 32px
+  --space-10: 2.5rem;     // 40px
+  --space-12: 3rem;       // 48px
+  --space-16: 4rem;       // 64px
+  --space-20: 5rem;       // 80px
+
+  // Radii
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  // Z-Index Layers
+  --z-base: 1;
+  --z-sticky: 10;
+  --z-dock: 20;
+  --z-panel: 30;
+  --z-dropdown: 40;
+  --z-modal: 100;
+  --z-tooltip: 120;
+
+  // Motion Tokens (snappy, respectful)
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --motion-slow: 300ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  // Layout Constraints
+  --container-max: 1200px;
+  --container-narrow: 860px;
+  --touch-target: 44px;
+  --touch-target-compact: 40px;
+  --shell-top-offset: 60px;
+  --shell-bottom-mobile: 60px;
+}
