@@ -1,0 +1,112 @@
+<app-ui-modal
+  [open]="open()"
+  [eyebrow]="'waitlist.eyebrow' | t"
+  [title]="modalTitle()"
+  [dismissible]="!submitting()"
+  size="sm"
+  (closed)="handleClose()"
+>
+  @if (outcome()?.kind === 'accepted') {
+    <div class="success-state" role="status" aria-live="polite">
+      <div class="success-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8" />
+          <path d="M8 12.4 L10.8 15.2 L16.2 9.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <h3 #successTitle class="success-title" tabindex="-1">{{ 'waitlist.successTitle' | t }}</h3>
+      <p class="success-body">{{ 'waitlist.successBody' | t }}</p>
+    </div>
+  } @else {
+    <form
+      id="horus-waitlist-form"
+      class="waitlist-form"
+      [formGroup]="form"
+      novalidate
+      (ngSubmit)="onSubmit()"
+    >
+      <p class="form-desc">{{ 'waitlist.desc' | t }}</p>
+
+      @if (serverErrorMessage(); as serverErr) {
+        <div class="form-alert" role="alert">
+          {{ serverErr }}
+        </div>
+      }
+
+      <div class="field">
+        <label class="field-label" for="waitlist-email">
+          {{ 'waitlist.emailLabel' | t }}
+        </label>
+        <input
+          id="waitlist-email"
+          type="email"
+          class="text-input"
+          formControlName="email"
+          autocomplete="email"
+          maxlength="254"
+          [placeholder]="'waitlist.emailPlaceholder' | t"
+          [attr.aria-invalid]="emailErrorKey() ? 'true' : null"
+          [attr.aria-describedby]="emailErrorKey() ? 'waitlist-email-error' : null"
+        />
+        @if (emailErrorKey(); as errKey) {
+          <p id="waitlist-email-error" class="field-error" role="alert">
+            {{ errKey | t }}
+          </p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="consent-label" for="waitlist-consent">
+          <input
+            id="waitlist-consent"
+            type="checkbox"
+            formControlName="consent"
+            [attr.aria-invalid]="showConsentError() ? 'true' : null"
+            [attr.aria-describedby]="showConsentError() ? 'waitlist-consent-error' : null"
+          />
+          <span class="consent-text">
+            {{ 'waitlist.consentPrefix' | t }}
+            <a routerLink="/legal/kvkk" target="_blank" rel="noopener noreferrer">
+              {{ 'waitlist.consentLink' | t }}
+            </a>
+            {{ 'waitlist.consentSuffix' | t }}
+          </span>
+        </label>
+        @if (showConsentError()) {
+          <p id="waitlist-consent-error" class="field-error" role="alert">
+            {{ 'waitlist.consentError' | t }}
+          </p>
+        }
+      </div>
+    </form>
+  }
+
+  <div modal-footer class="modal-actions">
+    @if (outcome()?.kind === 'accepted') {
+      <button type="button" appUiButton variant="gold" size="md" (click)="handleClose()">
+        {{ 'waitlist.close' | t }}
+      </button>
+    } @else {
+      <button
+        type="button"
+        appUiButton
+        variant="ghost"
+        size="md"
+        [disabled]="submitting()"
+        (click)="handleClose()"
+      >
+        {{ 'waitlist.cancel' | t }}
+      </button>
+      <button
+        type="submit"
+        form="horus-waitlist-form"
+        appUiButton
+        variant="gold"
+        size="md"
+        [disabled]="submitting()"
+      >
+        {{ submitting() ? ('waitlist.submitting' | t) : ('waitlist.submit' | t) }}
+      </button>
+    }
+  </div>
+</app-ui-modal>

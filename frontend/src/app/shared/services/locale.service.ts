@@ -11,9 +11,14 @@ export class LocaleService {
   readonly locale = this._locale.asReadonly();
   readonly dictionary = computed(() => DICTIONARIES[this._locale()]);
 
+  constructor() {
+    this.applyDocumentLang(this._locale());
+  }
+
   setLocale(next: Locale): void {
     if (!SUPPORTED_LOCALES.includes(next) || next === this._locale()) return;
     this._locale.set(next);
+    this.applyDocumentLang(next);
     this.persist(next);
     this.updateQueryParam(next);
   }
@@ -47,6 +52,11 @@ export class LocaleService {
 
   private isSupported(value: string): value is Locale {
     return (SUPPORTED_LOCALES as readonly string[]).includes(value);
+  }
+
+  private applyDocumentLang(locale: Locale): void {
+    if (typeof document === 'undefined') return;
+    document.documentElement.lang = locale;
   }
 
   private persist(locale: Locale): void {

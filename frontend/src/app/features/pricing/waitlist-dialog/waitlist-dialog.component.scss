@@ -1,0 +1,137 @@
+.waitlist-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form-desc {
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+  line-height: 1.55;
+}
+
+.form-alert {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--accent-danger-soft);
+  border: 1px solid var(--accent-danger-border);
+  color: var(--fg-strong);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--fg-strong);
+}
+
+.text-input {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--fg-strong);
+  font-size: var(--text-base);
+  transition: border-color var(--motion-fast) var(--ease-out);
+
+  &::placeholder {
+    color: var(--fg-muted);
+  }
+
+  &:hover {
+    border-color: var(--border-strong);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--accent-danger);
+  }
+}
+
+.consent-label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+
+  input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--accent-gold);
+    cursor: pointer;
+  }
+}
+
+.consent-text {
+  font-size: var(--text-xs);
+  color: var(--fg-base);
+  line-height: 1.55;
+}
+
+.field-error {
+  font-size: var(--text-xs);
+  color: var(--accent-danger);
+  font-weight: 500;
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.success-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+}
+
+.success-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--accent-success-soft);
+  border: 1px solid var(--accent-success-border);
+  color: var(--accent-success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.success-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--fg-strong);
+}
+
+.success-body {
+  font-size: var(--text-sm);
+  color: var(--fg-base);
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

@@ -1,0 +1,23 @@
+<div class="not-found-shell">
+  <app-site-header />
+
+  <main id="main-content" class="not-found-main">
+    <div class="not-found-card">
+      <app-horus-logo size="lg" [decorative]="true" />
+      <span class="eyebrow">{{ 'notFound.eyebrow' | t }}</span>
+      <h1 class="title">{{ 'notFound.title' | t }}</h1>
+      <p class="desc">{{ 'notFound.desc' | t }}</p>
+
+      <div class="actions">
+        <a appUiButton variant="gold" size="md" routerLink="/app/world">
+          {{ 'notFound.globeCta' | t }}
+        </a>
+        <a appUiButton variant="ghost" size="md" routerLink="/">
+          {{ 'notFound.homeCta' | t }}
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <app-site-footer />
+</div>

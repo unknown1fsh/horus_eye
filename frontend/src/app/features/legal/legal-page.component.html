@@ -1,0 +1,83 @@
+<div class="legal-shell">
+  <app-site-header />
+
+  <main id="main-content" class="legal-main">
+    <div class="container">
+      <div class="draft-banner" role="note">
+        <svg class="banner-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M10 3 L18 16.5 H2 L10 3 Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          <path d="M10 8 V12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          <circle cx="10" cy="14.4" r="0.9" fill="currentColor" />
+        </svg>
+        <p>{{ 'legal.draftBanner' | t }}</p>
+      </div>
+
+      <div class="legal-layout">
+        <nav class="legal-nav" [attr.aria-label]="'legal.navAria' | t">
+          @for (item of navItems; track item.id) {
+            <a class="legal-nav-link" [routerLink]="item.path" routerLinkActive="active">
+              {{ ('legal.nav.' + item.id) | t }}
+            </a>
+          }
+        </nav>
+
+        <article class="legal-article">
+          <app-ui-panel>
+            <header class="doc-header">
+              <span class="eyebrow">{{ 'legal.lastUpdated' | t }}</span>
+              <h1 class="doc-title">{{ ('legal.' + doc() + '.title') | t }}</h1>
+              <p class="doc-lead">{{ ('legal.' + doc() + '.lead') | t }}</p>
+            </header>
+
+            @if (doc() === 'sources') {
+              <div class="sources-table-wrap" tabindex="0">
+                <table class="sources-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ 'legal.sources.col.provider' | t }}</th>
+                      <th scope="col">{{ 'legal.sources.col.scope' | t }}</th>
+                      <th scope="col">{{ 'legal.sources.col.license' | t }}</th>
+                      <th scope="col">{{ 'legal.sources.col.notes' | t }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of sourceRows; track row.key) {
+                      <tr>
+                        <th scope="row" class="provider-cell">
+                          <div class="provider-stack">
+                            @if (row.url) {
+                              <a [href]="row.url" target="_blank" rel="noopener noreferrer">
+                                {{ row.name }}
+                              </a>
+                            } @else {
+                              <span>{{ row.name }}</span>
+                            }
+                            <app-ui-badge [variant]="row.badge" [label]="row.badge" />
+                          </div>
+                        </th>
+                        <td>{{ ('legal.sources.' + row.key + '.scope') | t }}</td>
+                        <td class="license-cell">{{ ('legal.sources.' + row.key + '.license') | t }}</td>
+                        <td>{{ ('legal.sources.' + row.key + '.notes') | t }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <div class="doc-sections">
+                @for (num of sectionNumbers; track num) {
+                  <section class="doc-section">
+                    <h2>{{ ('legal.' + doc() + '.s' + num + '.h') | t }}</h2>
+                    <p>{{ ('legal.' + doc() + '.s' + num + '.p') | t }}</p>
+                  </section>
+                }
+              </div>
+            }
+          </app-ui-panel>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <app-site-footer />
+</div>

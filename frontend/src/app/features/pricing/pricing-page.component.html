@@ -1,0 +1,187 @@
+<div class="pricing-shell">
+  <app-site-header />
+
+  <main id="main-content" class="pricing-main">
+    <section class="pricing-hero">
+      <div class="container">
+        <span class="eyebrow">{{ 'pricing.eyebrow' | t }}</span>
+        <h1 class="page-title">{{ 'pricing.title' | t }}</h1>
+        <p class="page-subtitle">{{ 'pricing.subtitle' | t }}</p>
+
+        <div class="billing-toggle" role="group" [attr.aria-label]="'pricing.billing.label' | t">
+          <button
+            type="button"
+            class="cycle-btn"
+            [class.active]="billing() === 'monthly'"
+            [attr.aria-pressed]="billing() === 'monthly'"
+            (click)="setBilling('monthly')"
+          >
+            {{ 'pricing.billing.monthly' | t }}
+          </button>
+          <button
+            type="button"
+            class="cycle-btn"
+            [class.active]="billing() === 'yearly'"
+            [attr.aria-pressed]="billing() === 'yearly'"
+            (click)="setBilling('yearly')"
+          >
+            <span>{{ 'pricing.billing.yearly' | t }}</span>
+            <span class="save-chip">{{ 'pricing.billing.saveBadge' | t }}</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pricing-body">
+      <div class="container">
+        @if (loading() && !catalog()) {
+          <div class="skeleton-grid" aria-busy="true">
+            <app-ui-skeleton variant="card" height="320px" />
+            <app-ui-skeleton variant="card" height="320px" />
+            <app-ui-skeleton variant="card" height="320px" />
+          </div>
+        } @else if (error() || !catalog()) {
+          <app-ui-panel accent="danger" class="error-panel">
+            <app-error-state
+              [title]="'pricing.error.title' | t"
+              [message]="errorMessage()"
+              (retry)="reload()"
+            />
+          </app-ui-panel>
+        } @else if (catalog(); as data) {
+          <div class="plans-grid">
+            @for (plan of data.plans; track plan.id) {
+              <app-ui-panel
+                class="plan-card"
+                [accent]="plan.highlighted ? 'gold' : 'none'"
+                [elevated]="plan.highlighted"
+              >
+                <div class="plan-card-inner">
+                  <div class="plan-top">
+                    <div class="plan-title-row">
+                      <h2 class="plan-name">{{ ('pricing.plan.' + plan.id + '.name') | t }}</h2>
+                      @if (plan.highlighted) {
+                        <app-ui-badge variant="PRO" [label]="'pricing.recommended' | t" />
+                      } @else if (plan.status === 'LIVE') {
+                        <app-ui-badge variant="LIVE" [label]="'pricing.status.live' | t" />
+                      } @else {
+                        <app-ui-badge variant="SOON" [label]="'pricing.status.waitlist' | t" />
+                      }
+                    </div>
+                    <p class="plan-tagline">{{ ('pricing.plan.' + plan.id + '.tagline') | t }}</p>
+                  </div>
+
+                  <div class="plan-price-block">
+                    @if (plan.priceMonthly === 0 && plan.priceYearly === 0) {
+                      <div class="price-row">
+                        <span class="price-value tabular-nums">{{ formatPrice(plan, data.currency) }}</span>
+                      </div>
+                      <p class="price-meta">{{ 'pricing.freeForever' | t }}</p>
+                    } @else {
+                      <div class="price-row">
+                        <span class="price-value tabular-nums">{{ formatPrice(plan, data.currency) }}</span>
+                        <span class="price-period">
+                          {{ billing() === 'yearly' ? ('pricing.perYear' | t) : ('pricing.perMonth' | t) }}
+                        </span>
+                      </div>
+                      @if (plan.seats) {
+                        <p class="price-meta tabular-nums">{{ plan.seats }} {{ 'pricing.seatsSuffix' | t }}</p>
+                      }
+                    }
+                  </div>
+
+                  <div class="plan-cta">
+                    @if (plan.status === 'LIVE' && plan.purchasable) {
+                      <a
+                        appUiButton
+                        variant="primary"
+                        size="md"
+                        [fullWidth]="true"
+                        routerLink="/app/world"
+                      >
+                        {{ ('pricing.plan.' + plan.id + '.cta') | t }}
+                      </a>
+                    } @else {
+                      <button
+                        type="button"
+                        appUiButton
+                        [variant]="plan.highlighted ? 'gold' : 'ghost'"
+                        size="md"
+                        [fullWidth]="true"
+                        (click)="openWaitlist(plan.id)"
+                      >
+                        {{ ('pricing.plan.' + plan.id + '.cta') | t }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              </app-ui-panel>
+            }
+          </div>
+
+          @if (data.features.length > 0) {
+            <div class="matrix-section">
+              <h2 class="matrix-title">{{ 'pricing.matrix.title' | t }}</h2>
+
+              <div class="matrix-scroll" tabindex="0">
+                <table class="matrix-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" class="feature-col">{{ 'pricing.matrix.featureCol' | t }}</th>
+                      @for (plan of data.plans; track plan.id) {
+                        <th scope="col" class="tier-col" [class.highlighted]="plan.highlighted">
+                          {{ ('pricing.plan.' + plan.id + '.name') | t }}
+                        </th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (feat of data.features; track feat.key) {
+                      <tr>
+                        <th scope="row" class="feature-cell">
+                          <span class="feature-name">{{ featureLabel(feat.key) }}</span>
+                          @if (feat.status === 'COMING_SOON') {
+                            <app-ui-badge variant="SOON" [label]="'pricing.status.comingSoon' | t" />
+                          }
+                        </th>
+                        @for (plan of data.plans; track plan.id) {
+                          @let cell = tierFor(feat, plan.id);
+                          <td class="tier-cell" [class.highlighted]="plan.highlighted">
+                            @if (cell.included) {
+                              <span class="cell-included">
+                                <svg class="check-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                  <path d="M5 10.5 L8.5 14 L15.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                @if (cell.limit) {
+                                  <span class="cell-limit tabular-nums">{{ cell.limit }}</span>
+                                } @else {
+                                  <span class="sr-only">{{ 'pricing.matrix.included' | t }}</span>
+                                }
+                              </span>
+                            } @else if (cell.limit) {
+                              <span class="cell-limit tabular-nums">{{ cell.limit }}</span>
+                            } @else {
+                              <span class="sr-only">{{ 'pricing.matrix.notIncluded' | t }}</span><span class="cell-excluded" aria-hidden="true">—</span>
+                            }
+                          </td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </section>
+  </main>
+
+  <app-waitlist-dialog
+    [open]="waitlistOpen()"
+    [plan]="waitlistPlan()"
+    (closed)="closeWaitlist()"
+  />
+
+  <app-site-footer />
+</div>

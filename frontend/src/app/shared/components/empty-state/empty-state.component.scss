@@ -1,0 +1,32 @@
+.empty-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-8);
+  text-align: center;
+}
+
+.empty-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg-elev-1);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-muted);
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.empty-message {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  margin: 0;
+}
