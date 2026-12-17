@@ -1,0 +1,103 @@
+@if (totalLayers() > 0) {
+  <aside
+    class="panel"
+    [class.collapsed]="collapsed() && !embedded()"
+    [class.embedded]="embedded()"
+    [attr.aria-label]="'panel.layers.title' | t"
+  >
+    @if (!embedded()) {
+      <button
+        type="button"
+        class="world-popup-close toggle-btn"
+        (click)="collapsed.set(!collapsed())"
+        [attr.aria-expanded]="!collapsed()"
+        [attr.aria-label]="(collapsed() ? 'panel.layers.toggleOpen' : 'panel.layers.toggleClose') | t"
+        [title]="'panel.layers.title' | t"
+      >
+        <span class="toggle-icon" aria-hidden="true">{{ collapsed() ? '≡' : '×' }}</span>
+      </button>
+    }
+
+    @if (!collapsed() || embedded()) {
+      <header class="panel-header">
+        <h2 class="title">{{ 'panel.layers.title' | t }}</h2>
+        <span class="subtitle">
+          {{ enabledCount() }} {{ 'panel.layers.activeCount' | t }} ·
+          {{ totalLayers() }} {{ 'panel.layers.totalCount' | t }}
+        </span>
+      </header>
+
+      <ul class="layer-list" role="list">
+        @for (def of definitions(); track def.id) {
+          <li
+            class="layer-row"
+            [class.enabled]="state()[def.id].enabled"
+            [style.--accent]="def.accentColor"
+          >
+            <div class="row-main">
+              <button
+                type="button"
+                class="row-toggle"
+                role="switch"
+                [attr.aria-checked]="state()[def.id].enabled"
+                (click)="onToggle(def.id)"
+              >
+                <span class="icon" aria-hidden="true">{{ def.icon }}</span>
+                <span class="label">{{ layerLabel(def.id) }}</span>
+                <span class="switch" [class.on]="state()[def.id].enabled" aria-hidden="true">
+                  <span class="switch-thumb"></span>
+                </span>
+              </button>
+            </div>
+
+            @if (state()[def.id].enabled) {
+              <div class="row-detail">
+                <div class="opacity-row">
+                  <label class="opacity-label" [for]="def.id + '-opacity'">{{ 'panel.layers.opacity' | t }}</label>
+                  <input
+                    [id]="def.id + '-opacity'"
+                    type="range"
+                    min="0"
+                    max="100"
+                    [value]="state()[def.id].opacity * 100"
+                    (input)="onOpacity(def.id, $event)"
+                  />
+                  <span class="opacity-value">{{ (state()[def.id].opacity * 100) | number:'1.0-0' }}%</span>
+                </div>
+
+                <div class="meta-row">
+                  @if (state()[def.id].loading) {
+                    <span class="meta loading">
+                      {{ 'panel.layers.loading' | t }}
+                      <app-skeleton shape="chip" />
+                    </span>
+                  } @else if (state()[def.id].error; as err) {
+                    <span class="meta error" [title]="err">{{ 'panel.layers.error' | t }}</span>
+                  } @else if (state()[def.id].count != null) {
+                    <span class="meta count">{{ state()[def.id].count }} {{ 'panel.layers.records' | t }}</span>
+                  } @else {
+                    <span class="meta pending">{{ 'panel.layers.waiting' | t }}</span>
+                  }
+                  @if (state()[def.id].lastUpdate; as ts) {
+                    <span class="meta timestamp" [title]="ts | date:'medium'">
+                      {{ relativeTime(ts) }}
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+
+      <footer class="panel-footer">
+        <app-plan-gate feature="export" [label]="'dashboard.exportCsv' | t" variant="compact">
+          <button type="button" appUiButton variant="ghost" size="sm" (click)="onExportLayers()">
+            {{ 'dashboard.exportCsv' | t }}
+          </button>
+        </app-plan-gate>
+        <button type="button" class="reset-btn" (click)="onReset()">{{ 'panel.layers.reset' | t }}</button>
+      </footer>
+    }
+  </aside>
+}

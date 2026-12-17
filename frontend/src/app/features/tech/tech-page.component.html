@@ -1,0 +1,222 @@
+<div class="terminal-page">
+  <div class="terminal-inner">
+    <header class="terminal-header">
+      <div class="terminal-heading">
+        <span class="eyebrow">{{ 'tech.eyebrow' | t }}</span>
+        <h1 class="terminal-title">{{ 'tech.title' | t }}</h1>
+        <p class="terminal-tagline">{{ 'tech.tagline' | t }}</p>
+      </div>
+
+      <div class="terminal-actions">
+        <app-plan-gate feature="export" [label]="'dashboard.exportCsv' | t" variant="compact">
+          <button type="button" appUiButton variant="ghost" size="sm" (click)="exportCsv()">
+            {{ 'dashboard.exportCsv' | t }}
+          </button>
+        </app-plan-gate>
+
+        <button
+          type="button"
+          appUiButton
+          variant="ghost"
+          size="sm"
+          [disabled]="isLoading()"
+          (click)="refreshData()"
+        >
+          {{ 'dashboard.refresh' | t }}
+        </button>
+      </div>
+    </header>
+
+    @if (errorKey() && data()) {
+      <app-stale-banner
+        [lastUpdatedMs]="lastUpdated()"
+        [loading]="isLoading()"
+        (retry)="refreshData()"
+      />
+    }
+
+    @if (isLoading() && !data()) {
+      <div class="terminal-center">
+        <app-loading-state />
+      </div>
+    } @else if (errorKey(); as errKey) {
+      @if (!data()) {
+        <div class="terminal-center">
+          <app-error-state [message]="errKey | t" (retry)="refreshData()" />
+        </div>
+      }
+    }
+
+    @if (data(); as d) {
+      <section class="kpi-strip" [attr.aria-label]="'tech.eyebrow' | t">
+        <article class="kpi-card">
+          <span class="kpi-label">{{ 'tech.kpi.cloudHealth' | t }}</span>
+          <div class="kpi-value-row">
+            <span class="kpi-value">
+              @if (kpis().totalServices > 0) {
+                {{ kpis().operational }} / {{ kpis().totalServices }}
+              } @else {
+                —
+              }
+            </span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">{{ 'tech.kpi.cves' | t }}</span>
+          <div class="kpi-value-row">
+            <span class="kpi-value">{{ kpis().cveCount || '—' }}</span>
+            @if (kpis().criticalCves > 0) {
+              <span class="kpi-sub">{{ kpis().criticalCves }} {{ 'tech.cve.severity.critical' | t }}</span>
+            }
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">{{ 'tech.kpi.models' | t }}</span>
+          <div class="kpi-value-row">
+            <span class="kpi-value">{{ kpis().modelsCount || '—' }}</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">{{ 'tech.kpi.topMmlu' | t }}</span>
+          <div class="kpi-value-row">
+            @if (kpis().topModel; as top) {
+              <span class="kpi-value">{{ top.mmlu | number:'1.1-1':numberLocale() }}%</span>
+              <span class="kpi-sub">{{ top.name }}</span>
+            } @else {
+              <span class="kpi-value">—</span>
+            }
+          </div>
+        </article>
+      </section>
+
+      <div class="terminal-grid">
+        <!-- Cloud Status -->
+        <div class="panel-stack span-4">
+          <app-ui-panel accent="lapis">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <span class="panel-title-accent" aria-hidden="true"></span>
+                {{ 'tech.card.cloud' | t }}
+              </h2>
+              <div class="panel-meta">
+                <app-data-quality-badge [meta]="d._meta?.['outages']" />
+              </div>
+            </div>
+
+            @if (d.outages?.length) {
+              <div class="data-list">
+                @for (svc of d.outages; track svc.service) {
+                  @let tone = statusTone(svc.status);
+                  <div class="data-row">
+                    <div class="row-primary">
+                      <span class="row-title">{{ svc.service }}</span>
+                    </div>
+                    <span class="svc-pill" [class]="'svc-' + tone">
+                      <span aria-hidden="true">
+                        {{ tone === 'operational' ? '●' : tone === 'degraded' ? '▲' : '✕' }}
+                      </span>
+                      <span>{{ statusLabelKey(svc.status) | t }}</span>
+                    </span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <app-empty-state [message]="'dashboard.noData' | t" />
+            }
+          </app-ui-panel>
+        </div>
+
+        <!-- Critical CVE Advisories -->
+        <div class="panel-stack span-4">
+          <app-ui-panel accent="danger">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <span class="panel-title-accent" aria-hidden="true"></span>
+                {{ 'tech.card.cve' | t }}
+              </h2>
+              <div class="panel-meta">
+                <app-data-quality-badge [meta]="d._meta?.['vulnerabilities']" />
+              </div>
+            </div>
+
+            @if (d.vulnerabilities?.length) {
+              <div class="cve-list">
+                @for (v of d.vulnerabilities; track v.id) {
+                  @let sev = severityTone(v.severity);
+                  <article class="cve-item">
+                    <div class="cve-head">
+                      <span class="cve-id">{{ v.id }}</span>
+                      <span class="sev-pill" [class]="'sev-' + sev">
+                        {{ severityLabelKey(v.severity) | t }}
+                      </span>
+                    </div>
+                    <p class="cve-name">{{ v.name }}</p>
+                    <div class="cve-meta">
+                      @if (v.score != null) {
+                        <span>{{ 'tech.cve.score' | t }}: {{ v.score }}</span>
+                      }
+                      @if (cveRelativeTime(v); as relTime) {
+                        <span>· {{ relTime }}</span>
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
+            } @else {
+              <app-empty-state [message]="'dashboard.noData' | t" />
+            }
+          </app-ui-panel>
+        </div>
+
+        <!-- LLM Benchmarks -->
+        <div class="panel-stack span-4">
+          <app-ui-panel accent="gold">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <span class="panel-title-accent" aria-hidden="true"></span>
+                {{ 'tech.card.ai' | t }}
+              </h2>
+              <div class="panel-meta">
+                <app-data-quality-badge [meta]="d._meta?.['aiModels']" />
+              </div>
+            </div>
+
+            @if (d.aiModels?.length) {
+              <div class="ai-list">
+                @for (model of d.aiModels; track model.name) {
+                  <article class="ai-item">
+                    <div class="ai-head">
+                      <span class="ai-name">{{ model.name }}</span>
+                      <span class="ai-latency">
+                        {{ 'tech.ai.latency' | t }}: {{ model.latency | number:'1.1-1':numberLocale() }}s
+                      </span>
+                    </div>
+                    <div class="ai-scores">
+                      <div class="score-tile">
+                        <span class="score-lbl">MMLU</span>
+                        <span class="score-val">{{ model.mmlu | number:'1.1-1':numberLocale() }}%</span>
+                      </div>
+                      <div class="score-tile">
+                        <span class="score-lbl">GSM8K</span>
+                        <span class="score-val">{{ model.gsm8k | number:'1.1-1':numberLocale() }}%</span>
+                      </div>
+                      <div class="score-tile">
+                        <span class="score-lbl">{{ 'tech.ai.code' | t }}</span>
+                        <span class="score-val">{{ model.humanEval | number:'1.1-1':numberLocale() }}%</span>
+                      </div>
+                    </div>
+                  </article>
+                }
+              </div>
+            } @else {
+              <app-empty-state [message]="'dashboard.noData' | t" />
+            }
+          </app-ui-panel>
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,54 @@
+.aqi-dot {
+  font-size: var(--text-base);
+
+  &.tone-good { color: var(--accent-success); }
+  &.tone-moderate { color: var(--accent-warning); }
+  &.tone-poor { color: var(--accent-danger); }
+}
+
+.aqi-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+
+  &.tone-good {
+    background: var(--accent-success-soft);
+    border: 1px solid var(--accent-success-border);
+    color: var(--accent-success);
+  }
+
+  &.tone-moderate {
+    background: var(--accent-warning-soft);
+    border: 1px solid var(--accent-warning-border);
+    color: var(--accent-warning);
+  }
+
+  &.tone-poor {
+    background: var(--accent-danger-soft);
+    border: 1px solid var(--accent-danger-border);
+    color: var(--accent-danger);
+  }
+}
+
+.aqi-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.aqi-level {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.aqi-coord {
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}

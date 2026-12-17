@@ -1,0 +1,39 @@
+<aside class="metrics" [attr.aria-label]="'world.drawer.metrics' | t">
+  <div class="clock-card">
+    <div class="clock-row">
+      <span class="clock-label">UTC</span>
+      <span class="clock-time">{{ utc() }}</span>
+    </div>
+    <div class="clock-row local">
+      <span class="clock-label">{{ tzLabel() }}</span>
+      <span class="clock-time">{{ local() }}</span>
+    </div>
+    <div class="clock-date">{{ utcDate() }}</div>
+  </div>
+
+  <div class="status-card">
+    <span class="online-dot" aria-hidden="true"></span>
+    <div class="status-text">
+      <span class="status-main">{{ 'metrics.online' | t }}</span>
+      <span class="status-sub">{{ activeCount() }} / {{ totalCount() }} {{ 'metrics.layers' | t }}</span>
+    </div>
+    <span class="tracked">{{ trackedTotal() }}</span>
+  </div>
+
+  <div class="tiles">
+    @for (tile of tiles(); track tile.id) {
+      <div class="tile" [style.--accent]="tile.color">
+        <div class="tile-top">
+          <span class="tile-icon" aria-hidden="true">{{ tile.icon }}</span>
+          @if (tile.loading) {
+            <span class="tile-spin" aria-hidden="true"></span>
+          }
+        </div>
+        <span class="tile-value">{{ tile.count == null ? '—' : tile.count }}</span>
+        <span class="tile-name">{{ tile.name }}</span>
+      </div>
+    } @empty {
+      <div class="tiles-empty">{{ 'metrics.empty' | t }}</div>
+    }
+  </div>
+</aside>

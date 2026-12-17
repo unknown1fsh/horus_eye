@@ -1,0 +1,45 @@
+@if (event(); as storm) {
+  <aside
+    class="world-popup"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="storm-popup-title"
+    tabindex="-1"
+    [appDialogTrap]="true"
+    (escapeClose)="close.emit()"
+  >
+    <header class="world-popup-head">
+      <span class="storm-icon" aria-hidden="true">✺</span>
+      <h3 id="storm-popup-title" class="world-popup-title">{{ storm.title }}</h3>
+      <button type="button" class="world-popup-close" (click)="close.emit()" [attr.aria-label]="'popup.close' | t">×</button>
+    </header>
+
+    <div class="world-popup-grid">
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.storm.lastPosition' | t }}</span>
+        <span class="world-popup-value mono">{{ storm.lat | number:'1.2-2' }}, {{ storm.lng | number:'1.2-2' }}</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.storm.lastUpdate' | t }}</span>
+        <span class="world-popup-value mono">{{ storm.time | date:'medium' }}</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.storm.trackPoints' | t }}</span>
+        <span class="world-popup-value mono">{{ storm.track.length }}</span>
+      </div>
+    </div>
+
+    @if (storm.sources.length > 0) {
+      <div class="sources">
+        <span class="world-popup-label">{{ 'popup.storm.sources' | t }}</span>
+        <ul class="source-list">
+          @for (src of storm.sources; track src.id) {
+            <li><a class="world-popup-link" [href]="src.url" target="_blank" rel="noopener">{{ src.id }} ↗</a></li>
+          }
+        </ul>
+      </div>
+    }
+
+    <p class="world-popup-footnote">{{ 'popup.storm.footnote' | t }}</p>
+  </aside>
+}

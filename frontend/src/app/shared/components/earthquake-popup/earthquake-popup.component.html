@@ -1,0 +1,54 @@
+@if (event(); as eq) {
+  <aside
+    class="world-popup"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="eq-popup-title"
+    tabindex="-1"
+    [appDialogTrap]="true"
+    (escapeClose)="close.emit()"
+  >
+    <header class="world-popup-head">
+      <span class="mag-badge" [class]="'tone-' + magnitudeTone(eq.magnitude)">
+        M {{ eq.magnitude | number:'1.1-1' }}
+      </span>
+      <h3 id="eq-popup-title" class="world-popup-title">{{ eq.place || ('popup.eq.unknownPlace' | t) }}</h3>
+      <button type="button" class="world-popup-close" (click)="close.emit()" [attr.aria-label]="'popup.close' | t">×</button>
+    </header>
+
+    <div class="world-popup-grid">
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.time' | t }}</span>
+        <span class="world-popup-value mono">{{ eq.time | date:'medium' }}</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.eq.depth' | t }}</span>
+        <span class="world-popup-value mono">{{ eq.depthKm | number:'1.0-1' }} km</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.location' | t }}</span>
+        <span class="world-popup-value mono">{{ eq.lat | number:'1.2-2' }}, {{ eq.lng | number:'1.2-2' }}</span>
+      </div>
+      @if (eq.felt != null) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'popup.eq.felt' | t }}</span>
+          <span class="world-popup-value mono">{{ eq.felt }} {{ 'popup.eq.reports' | t }}</span>
+        </div>
+      }
+      @if (eq.significance != null) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'popup.eq.significance' | t }}</span>
+          <span class="world-popup-value mono">{{ eq.significance }}</span>
+        </div>
+      }
+    </div>
+
+    @if (eq.tsunami) {
+      <div class="tsunami-banner" role="alert">{{ 'popup.eq.tsunamiWarning' | t }}</div>
+    }
+
+    <a [href]="eq.url" target="_blank" rel="noopener" class="world-popup-link">
+      {{ 'popup.eq.usgsLink' | t }}
+    </a>
+  </aside>
+}

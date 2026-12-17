@@ -1,0 +1,10 @@
+.tone-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &.tone-negative { background: var(--accent-danger); }
+  &.tone-positive { background: var(--accent-success); }
+  &.tone-neutral { background: var(--accent-lapis-bright); }
+}

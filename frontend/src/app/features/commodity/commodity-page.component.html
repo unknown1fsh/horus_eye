@@ -1,0 +1,340 @@
+<div class="terminal-page">
+  <div class="terminal-inner">
+    <header class="terminal-header">
+      <div class="terminal-heading">
+        <span class="eyebrow">{{ 'commodity.eyebrow' | t }}</span>
+        <h1 class="terminal-title">{{ 'commodity.title' | t }}</h1>
+        <p class="terminal-tagline">{{ 'commodity.tagline' | t }}</p>
+      </div>
+
+      <div class="terminal-actions">
+        <app-plan-gate feature="export" [label]="'dashboard.exportCsv' | t" variant="compact">
+          <button type="button" appUiButton variant="ghost" size="sm" (click)="exportCsv()">
+            {{ 'dashboard.exportCsv' | t }}
+          </button>
+        </app-plan-gate>
+
+        <button
+          type="button"
+          appUiButton
+          variant="ghost"
+          size="sm"
+          [disabled]="isLoading()"
+          (click)="refreshData()"
+        >
+          {{ 'dashboard.refresh' | t }}
+        </button>
+      </div>
+    </header>
+
+    @if (errorKey() && data()) {
+      <app-stale-banner
+        [lastUpdatedMs]="lastUpdated()"
+        [loading]="isLoading()"
+        (retry)="refreshData()"
+      />
+    }
+
+    @if (isLoading() && !data()) {
+      <div class="terminal-center">
+        <app-loading-state />
+      </div>
+    } @else if (errorKey(); as errKey) {
+      @if (!data()) {
+        <div class="terminal-center">
+          <app-error-state [message]="errKey | t" (retry)="refreshData()" />
+        </div>
+      }
+    }
+
+    @if (data(); as d) {
+      <section class="kpi-strip" [attr.aria-label]="'commodity.eyebrow' | t">
+        <article class="kpi-card">
+          <span class="kpi-label">{{ 'commodity.kpi.gold' | t }}</span>
+          <div class="kpi-value-row">
+            @if (kpis().gold; as gold) {
+              <span class="kpi-value">{{ gold.price | number:'1.2-2':numberLocale() }}</span>
+              <span class="kpi-sub">{{ gold.unit }}</span>
+            } @else {
+              <span class="kpi-value">—</span>
+            }
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">{{ 'commodity.kpi.brent' | t }}</span>
+          <div class="kpi-value-row">
+            @if (kpis().brent; as brent) {
+              <span class="kpi-value">{{ brent.price | number:'1.2-2':numberLocale() }}</span>
+              <span class="kpi-sub">{{ brent.unit }}</span>
+            } @else {
+              <span class="kpi-value">—</span>
+            }
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">{{ 'commodity.kpi.tracked' | t }}</span>
+          <div class="kpi-value-row">
+            <span class="kpi-value">{{ kpis().trackedCount || '—' }}</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">{{ 'commodity.kpi.highRiskLanes' | t }}</span>
+          <div class="kpi-value-row">
+            <span class="kpi-value">
+              @if (kpis().totalLanes > 0) {
+                {{ kpis().highRiskCount }} / {{ kpis().totalLanes }}
+              } @else {
+                —
+              }
+            </span>
+          </div>
+        </article>
+      </section>
+
+      <div class="terminal-grid">
+        <!-- Left column: Energy & Carbon -->
+        <div class="panel-stack span-4">
+          <app-ui-panel accent="gold">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <span class="panel-title-accent" aria-hidden="true"></span>
+                {{ 'commodity.card.energy' | t }}
+              </h2>
+              <div class="panel-meta">
+                <app-data-quality-badge [meta]="d._meta?.['prices']" />
+              </div>
+            </div>
+
+            @if (energyItems().length) {
+              <div class="data-list">
+                @for (energy of energyItems(); track energy.name) {
+                  @let ch = formatChange(energy.change24h);
+                  <div class="data-row">
+                    <div class="row-primary">
+                      <span class="row-title">{{ energy.name }}</span>
+                      <span class="row-subtitle">{{ energy.unit }}</span>
+                    </div>
+                    <app-sparkline
+                      [points]="energy.history"
+                      [tone]="ch.direction === 'down' ? 'down' : 'gold'"
+                      [label]="energy.name"
+                    />
+                    <div class="row-metrics">
+                      <span class="mono-num">{{ energy.price | number:'1.2-2':numberLocale() }}</span>
+                      <span class="change-pill" [class]="ch.direction">
+                        @if (ch.symbol) { <span aria-hidden="true">{{ ch.symbol }}</span> }
+                        <span>{{ ch.formatted }}</span>
+                        <span class="sr-only">
+                          {{ ch.direction === 'up' ? ('trend.up' | t) : ch.direction === 'down' ? ('trend.down' | t) : ('trend.unavailable' | t) }}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <app-empty-state [message]="'dashboard.noData' | t" />
+            }
+          </app-ui-panel>
+
+          @if (d.carbonAllowances?.length) {
+            <app-ui-panel>
+              <div class="panel-head">
+                <h2 class="panel-title">
+                  <span class="panel-title-accent" aria-hidden="true"></span>
+                  {{ 'commodity.card.carbon' | t }}
+                </h2>
+                <div class="panel-meta">
+                  <app-data-quality-badge [meta]="d._meta?.['carbonAllowances']" />
+                </div>
+              </div>
+
+              <div class="data-list">
+                @for (cb of d.carbonAllowances; track cb.market) {
+                  @let ch = formatChange(cb.change24h);
+                  <div class="data-row">
+                    <div class="row-primary">
+                      <span class="row-title">{{ cb.market }}</span>
+                      <span class="row-subtitle">{{ cb.currency }} / {{ 'commodity.unit.perTonne' | t }}</span>
+                    </div>
+                    <div class="row-metrics">
+                      <span class="mono-num">{{ cb.price | number:'1.2-2':numberLocale() }}</span>
+                      <span class="change-pill" [class]="ch.direction">
+                        @if (ch.symbol) { <span aria-hidden="true">{{ ch.symbol }}</span> }
+                        <span>{{ ch.formatted }}</span>
+                      </span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </app-ui-panel>
+          }
+        </div>
+
+        <!-- Center column: Metals & Agriculture -->
+        <div class="panel-stack span-4">
+          <app-ui-panel>
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <span class="panel-title-accent" aria-hidden="true"></span>
+                {{ 'commodity.card.metals' | t }}
+              </h2>
+              <div class="panel-meta">
+                <app-data-quality-badge [meta]="d._meta?.['prices']" />
+              </div>
+            </div>
+
+            @if (metalItems().length) {
+              <div class="tile-grid">
+                @for (metal of metalItems(); track metal.name) {
+                  @let ch = formatChange(metal.change24h);
+                  <article class="asset-tile">
+                    <div class="asset-tile-head">
+                      <span class="asset-symbol">{{ metal.name }}</span>
+                      <span class="change-pill" [class]="ch.direction">
+                        @if (ch.symbol) { <span aria-hidden="true">{{ ch.symbol }}</span> }
+                        <span>{{ ch.formatted }}</span>
+                      </span>
+                    </div>
+                    <div class="asset-price">
+                      {{ metal.price | number:'1.1-2':numberLocale() }}
+                      <span class="asset-unit">{{ metal.unit }}</span>
+                    </div>
+                    <app-sparkline
+                      [points]="metal.history"
+                      [tone]="ch.direction === 'down' ? 'down' : 'gold'"
+                      [compact]="true"
+                      [label]="metal.name"
+                    />
+                  </article>
+                }
+              </div>
+            } @else {
+              <app-empty-state [message]="'dashboard.noData' | t" />
+            }
+          </app-ui-panel>
+
+          @if (agricultureItems().length) {
+            <app-ui-panel>
+              <div class="panel-head">
+                <h2 class="panel-title">
+                  <span class="panel-title-accent" aria-hidden="true"></span>
+                  {{ 'commodity.card.agriculture' | t }}
+                </h2>
+                <div class="panel-meta">
+                  <app-data-quality-badge [meta]="d._meta?.['prices']" />
+                </div>
+              </div>
+
+              <div class="tile-grid">
+                @for (agri of agricultureItems(); track agri.name) {
+                  @let ch = formatChange(agri.change24h);
+                  <article class="asset-tile">
+                    <div class="asset-tile-head">
+                      <span class="asset-symbol">{{ agri.name }}</span>
+                      <span class="change-pill" [class]="ch.direction">
+                        @if (ch.symbol) { <span aria-hidden="true">{{ ch.symbol }}</span> }
+                        <span>{{ ch.formatted }}</span>
+                      </span>
+                    </div>
+                    <div class="asset-price">
+                      {{ agri.price | number:'1.1-2':numberLocale() }}
+                      <span class="asset-unit">{{ agri.unit }}</span>
+                    </div>
+                    <app-sparkline
+                      [points]="agri.history"
+                      [tone]="ch.direction === 'down' ? 'down' : 'gold'"
+                      [compact]="true"
+                      [label]="agri.name"
+                    />
+                  </article>
+                }
+              </div>
+            </app-ui-panel>
+          }
+        </div>
+
+        <!-- Right column: Shipping & Supply Chain Alerts -->
+        <div class="panel-stack span-4">
+          @if (d.shippingBottlenecks?.length) {
+            <app-ui-panel accent="lapis">
+              <div class="panel-head">
+                <h2 class="panel-title">
+                  <span class="panel-title-accent" aria-hidden="true"></span>
+                  {{ 'commodity.card.shipping' | t }}
+                </h2>
+                <div class="panel-meta">
+                  <app-data-quality-badge [meta]="d._meta?.['shippingBottlenecks']" />
+                </div>
+              </div>
+
+              <div class="shipping-list">
+                @for (sb of d.shippingBottlenecks; track sb.lane) {
+                  @let tone = riskTone(sb.risk);
+                  <article class="shipping-item">
+                    <div class="shipping-head">
+                      <span class="shipping-name">{{ sb.lane }}</span>
+                      <span class="risk-pill" [class]="'risk-' + tone">
+                        {{ riskLabelKey(sb.risk) | t }}
+                      </span>
+                    </div>
+
+                    <div class="shipping-stats">
+                      <div class="stat-col">
+                        <span class="stat-lbl">{{ 'commodity.shipping.delay' | t }}</span>
+                        <span class="mono-num">{{ sb.delayDays }} {{ 'commodity.shipping.days' | t }}</span>
+                      </div>
+                      <div class="stat-col">
+                        <span class="stat-lbl">{{ 'commodity.shipping.waiting' | t }}</span>
+                        <span class="mono-num">{{ sb.vesselsWaiting }} {{ 'commodity.shipping.vessels' | t }}</span>
+                      </div>
+                    </div>
+
+                    <div class="progress-track" aria-hidden="true">
+                      <div
+                        class="progress-fill"
+                        [class]="'risk-' + tone"
+                        [style.width.%]="delayProgress(sb.delayDays)"
+                      ></div>
+                    </div>
+                  </article>
+                }
+              </div>
+            </app-ui-panel>
+          }
+
+          @if (d.supplyChainAlerts?.length) {
+            <app-ui-panel>
+              <div class="panel-head">
+                <h2 class="panel-title">
+                  <span class="panel-title-accent" aria-hidden="true"></span>
+                  {{ 'commodity.card.alerts' | t }}
+                </h2>
+                <div class="panel-meta">
+                  <app-data-quality-badge [meta]="d._meta?.['supplyChainAlerts']" />
+                </div>
+              </div>
+
+              <div class="alerts-list">
+                @for (alert of d.supplyChainAlerts; track alert.title) {
+                  <article class="alert-item" [class]="'alert-' + alert.status">
+                    <span class="alert-dot" aria-hidden="true"></span>
+                    <div class="alert-copy">
+                      <p class="alert-title">{{ alert.title }}</p>
+                      @if (alertRelativeTime(alert); as relTime) {
+                        <span class="alert-time">{{ relTime }}</span>
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
+            </app-ui-panel>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

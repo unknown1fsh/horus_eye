@@ -1,0 +1,442 @@
+<div class="terminal-page">
+  <div class="terminal-inner">
+    <header class="terminal-header">
+      <div class="terminal-heading">
+        <span class="eyebrow">{{ 'finance.eyebrow' | t }}</span>
+        <h1 class="terminal-title">{{ 'finance.title' | t }}</h1>
+        <p class="terminal-tagline">{{ 'finance.tagline' | t }}</p>
+      </div>
+
+      <div class="terminal-actions">
+        <app-plan-gate feature="export" [label]="'dashboard.exportCsv' | t" variant="compact">
+          <button type="button" appUiButton variant="ghost" size="sm" (click)="exportCsv()">
+            {{ 'dashboard.exportCsv' | t }}
+          </button>
+        </app-plan-gate>
+
+        <button
+          type="button"
+          appUiButton
+          variant="ghost"
+          size="sm"
+          [disabled]="isLoading()"
+          (click)="refreshData()"
+        >
+          {{ 'dashboard.refresh' | t }}
+        </button>
+      </div>
+    </header>
+
+    @if (errorKey() && data()) {
+      <app-stale-banner
+        [lastUpdatedMs]="lastUpdated()"
+        [loading]="isLoading()"
+        (retry)="refreshData()"
+      />
+    }
+
+    @if (isLoading() && !data()) {
+      <div class="terminal-center">
+        <app-loading-state />
+      </div>
+    } @else if (errorKey(); as errKey) {
+      @if (!data()) {
+        <div class="terminal-center">
+          <app-error-state [message]="errKey | t" (retry)="refreshData()" />
+        </div>
+      }
+    }
+
+    @if (data(); as d) {
+      <section class="kpi-strip" [attr.aria-label]="'finance.eyebrow' | t">
+        <article class="kpi-card">
+          <span class="kpi-label">{{ kpis().btc ? kpis().btc!.symbol + ' / USD' : ('finance.kpi.crypto' | t) }}</span>
+          <div class="kpi-value-row">
+            @if (kpis().btc; as btc) {
+              <span class="kpi-value">${{ btc.price | number:'1.2-2':numberLocale() }}</span>
+              @let ch = formatChange(btc.change24h);
+              <span class="change-pill" [class]="ch.direction">
+                @if (ch.symbol) { <span aria-hidden="true">{{ ch.symbol }}</span> }
+                <span>{{ ch.formatted }}</span>
+                <span class="sr-only">{{ ch.direction === 'up' ? ('trend.up' | t) : ch.direction === 'down' ? ('trend.down' | t) : ('trend.unavailable' | t) }}</span>
+              </span>
+            } @else {
+              <span class="kpi-value">—</span>
+            }
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">{{ kpis().usdTry ? kpis().usdTry!.symbol : ('finance.kpi.forex' | t) }}</span>
+          <div class="kpi-value-row">
+            @if (kpis().usdTry; as fx) {
+              <span class="kpi-value">{{ fx.price | number:'1.2-4':numberLocale() }}</span>
+              @let ch = formatChange(fx.change24h);
+              <span class="change-pill" [class]="ch.direction">
+                @if (ch.symbol) { <span aria-hidden="true">{{ ch.symbol }}</span> }
+                <span>{{ ch.formatted }}</span>
+              </span>
+            } @else {
+              <span class="kpi-value">—</span>
+            }
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">{{ 'finance.kpi.yieldSpread' | t }}</span>
+          <div class="kpi-value-row">
+            @if (kpis().spread !== null) {
+              <span class="kpi-value">{{ kpis().spread! >= 0 ? '+' : '' }}{{ kpis().spread! | number:'1.2-2':numberLocale() }}%</span>
+              @if (kpis().spreadShapeKey; as shapeKey) {
+                <span class="kpi-sub">{{ shapeKey | t }}</span>
+              }
+            } @else {
+              <span class="kpi-value">—</span>
+            }
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">{{ kpis().fed ? kpis().fed!.bank : ('finance.kpi.equities' | t) }}</span>
+          <div class="kpi-value-row">
+            @if (kpis().fed; as fed) {
+              <span class="kpi-value">{{ fed.rate | number:'1.2-2':numberLocale() }}%</span>
+              <span class="kpi-sub">{{ sourceLabel(fed.source) }}</span>
+            } @else {
+              <span class="kpi-value">{{ kpis().equitiesCount || '—' }}</span>
+            }
+          </div>
+        </article>
+      </section>
+
+      <div class="terminal-grid">
+        <!-- Column 1: Forex, Central Banks, Macro -->
+        <div class="panel-stack span-4">
+          <app-ui-panel>
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <span class="panel-title-accent" aria-hidden="true"></span>
+                {{ 'finance.card.forex' | t }}
+              </h2>
+              <div class="panel-meta">
+                <app-data-quality-badge [meta]="d._meta?.['forex']" />
+              </div>
+            </div>
+
+            @if (d.forex?.length) {
+              <div class="data-list">
+                @for (fx of d.forex; track fx.symbol) {
+                  @let ch = formatChange(fx.change24h);
+                  <div class="data-row">
+                    <div class="row-primary">
+                      <span class="row-title">{{ fx.symbol }}</span>
+                      <span class="change-pill" [class]="ch.direction">
+                        @if (ch.symbol) { <span aria-hidden="true">{{ ch.symbol }}</span> }
+                        <span>{{ ch.formatted }}</span>
+                        <span class="sr-only">
+                          {{ ch.direction === 'up' ? ('trend.up' | t) : ch.direction === 'down' ? ('trend.down' | t) : ('trend.unavailable' | t) }}
+                        </span>
+                      </span>
+                    </div>
+                    <app-sparkline
+                      [points]="fx.history"
+                      [tone]="ch.direction === 'down' ? 'down' : 'up'"
+                      [label]="fx.symbol"
+                    />
+                    <span class="mono-num">{{ fx.price | number:'1.2-4':numberLocale() }}</span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <app-empty-state [message]="'dashboard.noData' | t" />
+            }
+          </app-ui-panel>
+
+          <app-ui-panel>
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <span class="panel-title-accent" aria-hidden="true"></span>
+                {{ 'finance.card.centralBanks' | t }}
+              </h2>
+              <div class="panel-meta">
+                <app-data-quality-badge [meta]="d._meta?.['centralBanks']" />
+              </div>
+            </div>
+
+            @if (d.centralBanks?.length) {
+              <div class="data-list">
+                @for (cb of d.centralBanks; track cb.bank) {
+                  <div class="data-row">
+                    <div class="row-primary">
+                      <span class="row-title">{{ cb.bank }}</span>
+                      <span class="row-subtitle">
+                        {{ sourceLabel(cb.source) }}
+                        @if (visibleNextMeeting(cb.nextMeeting); as meeting) {
+                          · {{ 'finance.nextMeeting' | t }}: {{ meeting }}
+                        }
+                      </span>
+                    </div>
+                    <span class="mono-num">{{ cb.rate | number:'1.2-2':numberLocale() }}%</span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <app-empty-state [message]="'dashboard.noData' | t" />
+            }
+          </app-ui-panel>
+
+          <app-ui-panel>
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <span class="panel-title-accent" aria-hidden="true"></span>
+                {{ 'finance.card.macro' | t }}
+              </h2>
+              <div class="panel-meta">
+                <app-data-quality-badge [meta]="d._meta?.['macroIndicators']" />
+              </div>
+            </div>
+
+            @if (d.macroIndicators?.length) {
+              <div class="data-list">
+                @for (m of d.macroIndicators; track m.name) {
+                  @let dir = trendDirection(m.trend);
+                  <div class="data-row">
+                    <div class="row-primary">
+                      <span class="row-title">{{ m.name }}</span>
+                      <span class="row-subtitle">{{ m.period }} · {{ sourceLabel(m.source) }}</span>
+                    </div>
+                    <div class="row-metrics">
+                      <span class="mono-num">{{ m.value }}</span>
+                      <span class="change-pill" [class]="dir">
+                        <span aria-hidden="true">{{ dir === 'up' ? '▲' : dir === 'down' ? '▼' : '■' }}</span>
+                        <span>{{ trendTextKey(m.trend) | t }}</span>
+                      </span>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <app-empty-state [message]="'dashboard.noData' | t" />
+            }
+          </app-ui-panel>
+        </div>
+
+        <!-- Column 2: US Equities (Equibles), Crypto Matrix, Converter -->
+        <div class="panel-stack span-5">
+          @if (d.equities?.length) {
+            <app-ui-panel accent="gold">
+              <div class="panel-head">
+                <h2 class="panel-title">
+                  <span class="panel-title-accent" aria-hidden="true"></span>
+                  {{ 'finance.card.equities' | t }}
+                </h2>
+                <div class="panel-meta">
+                  @if (d.equities![0].date) {
+                    <span class="eod-date">{{ 'finance.eodPrefix' | t }} · {{ d.equities![0].date }}</span>
+                  }
+                  <app-data-quality-badge [meta]="d._meta?.['equities']" />
+                </div>
+              </div>
+
+              <div class="tile-grid">
+                @for (eq of d.equities; track eq.symbol) {
+                  @let ch = formatChange(eq.changePercent);
+                  <article class="asset-tile">
+                    <div class="asset-tile-head">
+                      <span class="asset-symbol">{{ eq.symbol }}</span>
+                      <span class="change-pill" [class]="ch.direction">
+                        @if (ch.symbol) { <span aria-hidden="true">{{ ch.symbol }}</span> }
+                        <span>{{ ch.formatted }}</span>
+                      </span>
+                    </div>
+                    <div class="asset-price">
+                      {{ eq.currency === 'USD' ? '$' : '' }}{{ eq.close | number:'1.2-2':numberLocale() }}
+                    </div>
+                  </article>
+                }
+              </div>
+            </app-ui-panel>
+          }
+
+          <app-ui-panel>
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <span class="panel-title-accent" aria-hidden="true"></span>
+                {{ 'finance.card.crypto' | t }}
+              </h2>
+              <div class="panel-meta">
+                <app-data-quality-badge [meta]="d._meta?.['crypto']" />
+              </div>
+            </div>
+
+            @if (d.crypto?.length) {
+              <div class="tile-grid">
+                @for (coin of d.crypto; track coin.symbol) {
+                  @let ch = formatChange(coin.change24h);
+                  <article class="asset-tile">
+                    <div class="asset-tile-head">
+                      <span class="asset-symbol">{{ coin.symbol }}</span>
+                      <span class="change-pill" [class]="ch.direction">
+                        @if (ch.symbol) { <span aria-hidden="true">{{ ch.symbol }}</span> }
+                        <span>{{ ch.formatted }}</span>
+                      </span>
+                    </div>
+                    <div class="asset-price">${{ coin.price | number:'1.2-2':numberLocale() }}</div>
+                    <app-sparkline
+                      [points]="coin.history"
+                      [tone]="ch.direction === 'down' ? 'down' : 'up'"
+                      [compact]="true"
+                      [label]="coin.symbol"
+                    />
+                  </article>
+                }
+              </div>
+            } @else {
+              <app-empty-state [message]="'dashboard.noData' | t" />
+            }
+          </app-ui-panel>
+
+          <app-ui-panel>
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <span class="panel-title-accent" aria-hidden="true"></span>
+                {{ 'finance.card.converter' | t }}
+              </h2>
+            </div>
+
+            <div class="converter-form">
+              <div class="converter-row">
+                <div class="field-col">
+                  <label class="field-label" for="fin-calc-amount">{{ 'finance.converter.amount' | t }}</label>
+                  <input
+                    id="fin-calc-amount"
+                    type="number"
+                    min="0"
+                    step="any"
+                    [(ngModel)]="calcAmount"
+                    (input)="calculate()"
+                    class="converter-input"
+                  />
+                </div>
+                <div class="select-col">
+                  <label class="field-label" for="fin-calc-from">{{ 'finance.converter.from' | t }}</label>
+                  <select
+                    id="fin-calc-from"
+                    [(ngModel)]="calcFrom"
+                    (change)="calculate()"
+                    class="converter-select"
+                  >
+                    @for (code of currencyOptions(); track code) {
+                      <option [value]="code">{{ code }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+
+              <div class="converter-swap-row">
+                <button
+                  type="button"
+                  class="swap-btn"
+                  [attr.aria-label]="'finance.converter.swap' | t"
+                  [title]="'finance.converter.swap' | t"
+                  (click)="swapCurrencies()"
+                >
+                  <span aria-hidden="true">⇅</span>
+                  <span>{{ 'finance.converter.swap' | t }}</span>
+                </button>
+              </div>
+
+              <div class="converter-row">
+                <div class="field-col">
+                  <span class="field-label" id="fin-calc-result-lbl">{{ 'finance.converter.result' | t }}</span>
+                  <output class="converter-output" aria-labelledby="fin-calc-result-lbl">
+                    @if (calcResult() !== null) {
+                      {{ calcResult()! | number:'1.2-4':numberLocale() }}
+                    } @else {
+                      <span class="result-empty">—</span>
+                    }
+                  </output>
+                </div>
+                <div class="select-col">
+                  <label class="field-label" for="fin-calc-to">{{ 'finance.converter.to' | t }}</label>
+                  <select
+                    id="fin-calc-to"
+                    [(ngModel)]="calcTo"
+                    (change)="calculate()"
+                    class="converter-select"
+                  >
+                    @for (code of currencyOptions(); track code) {
+                      <option [value]="code">{{ code }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </div>
+          </app-ui-panel>
+        </div>
+
+        <!-- Column 3: Yield Curve (Equibles / FRED) -->
+        <div class="panel-stack span-3 span-yield">
+          <app-ui-panel accent="lapis">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <span class="panel-title-accent" aria-hidden="true"></span>
+                {{ 'finance.card.yieldCurve' | t }}
+              </h2>
+              <div class="panel-meta">
+                <app-data-quality-badge [meta]="d._meta?.['yieldCurve']" />
+              </div>
+            </div>
+
+            @if (yieldChart(); as chart) {
+              <div class="yield-chart-wrap">
+                <svg class="yield-svg" viewBox="0 0 300 128" role="img" [attr.aria-label]="chart.summary">
+                  @for (tick of chart.ticks; track tick.y) {
+                    <line
+                      x1="40"
+                      [attr.y1]="tick.y"
+                      x2="280"
+                      [attr.y2]="tick.y"
+                      class="yield-gridline"
+                    />
+                    <text x="34" [attr.y]="tick.y + 3" class="yield-axis-text" text-anchor="end">
+                      {{ tick.label }}
+                    </text>
+                  }
+                  <path
+                    [attr.d]="chart.path"
+                    fill="none"
+                    class="yield-line"
+                    [class.inverted]="chart.inverted"
+                  />
+                  @for (point of chart.points; track point.label) {
+                    <circle
+                      [attr.cx]="point.x"
+                      [attr.cy]="point.y"
+                      r="4"
+                      class="yield-point"
+                      [class.inverted]="chart.inverted"
+                    />
+                    <text [attr.x]="point.x" [attr.y]="point.y - 8" class="yield-val-text" text-anchor="middle">
+                      {{ point.value | number:'1.2-2':numberLocale() }}
+                    </text>
+                    <text [attr.x]="point.x" y="122" class="yield-axis-text" text-anchor="middle">
+                      {{ point.label }}
+                    </text>
+                  }
+                </svg>
+
+                <div class="yield-legend">
+                  <span class="yield-dot" [class.inverted]="chart.inverted" aria-hidden="true"></span>
+                  <span>{{ chart.shapeKey | t }} · {{ chart.date }}</span>
+                </div>
+              </div>
+            } @else {
+              <app-empty-state [message]="'finance.yield.unavailable' | t" />
+            }
+          </app-ui-panel>
+        </div>
+      </div>
+    }
+  </div>
+</div>

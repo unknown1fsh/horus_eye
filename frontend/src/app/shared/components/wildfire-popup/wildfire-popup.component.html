@@ -1,0 +1,41 @@
+@if (event(); as fire) {
+  <aside
+    class="world-popup"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="fire-popup-title"
+    tabindex="-1"
+    [appDialogTrap]="true"
+    (escapeClose)="close.emit()"
+  >
+    <header class="world-popup-head">
+      <span class="fire-icon" aria-hidden="true">▲</span>
+      <h3 id="fire-popup-title" class="world-popup-title">{{ fire.title }}</h3>
+      <button type="button" class="world-popup-close" (click)="close.emit()" [attr.aria-label]="'popup.close' | t">×</button>
+    </header>
+
+    <div class="world-popup-grid">
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.time' | t }}</span>
+        <span class="world-popup-value mono">{{ fire.time | date:'medium' }}</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.location' | t }}</span>
+        <span class="world-popup-value mono">{{ fire.lat | number:'1.2-2' }}, {{ fire.lng | number:'1.2-2' }}</span>
+      </div>
+    </div>
+
+    @if (fire.sources.length > 0) {
+      <div class="sources">
+        <span class="world-popup-label">{{ 'popup.fire.sources' | t }}</span>
+        <ul class="source-list">
+          @for (src of fire.sources; track src.id) {
+            <li><a class="world-popup-link" [href]="src.url" target="_blank" rel="noopener">{{ src.id }} ↗</a></li>
+          }
+        </ul>
+      </div>
+    }
+
+    <p class="world-popup-footnote">{{ 'popup.fire.footnote' | t }}</p>
+  </aside>
+}

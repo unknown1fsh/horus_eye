@@ -1,0 +1,42 @@
+@if (event(); as iss) {
+  <aside
+    class="world-popup"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="iss-popup-title"
+    tabindex="-1"
+    [appDialogTrap]="true"
+    (escapeClose)="close.emit()"
+  >
+    <header class="world-popup-head">
+      <span class="popup-icon" aria-hidden="true">◊</span>
+      <h3 id="iss-popup-title" class="world-popup-title">{{ 'popup.iss.title' | t }}</h3>
+      <button type="button" class="world-popup-close" (click)="close.emit()" [attr.aria-label]="'popup.close' | t">×</button>
+    </header>
+
+    <div class="world-popup-grid">
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.location' | t }}</span>
+        <span class="world-popup-value mono">{{ iss.lat | number:'1.2-2' }}, {{ iss.lng | number:'1.2-2' }}</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.iss.altitude' | t }}</span>
+        <span class="world-popup-value mono">{{ iss.altitudeKm | number:'1.0-1' }} km</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.iss.velocity' | t }}</span>
+        <span class="world-popup-value mono">{{ iss.velocityKmh | number:'1.0-0' }} km/h</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.iss.footprint' | t }}</span>
+        <span class="world-popup-value mono">{{ iss.footprintKm | number:'1.0-0' }} km</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.time' | t }}</span>
+        <span class="world-popup-value mono">{{ iss.timestamp | date:'medium' }}</span>
+      </div>
+    </div>
+
+    <p class="world-popup-footnote">{{ 'popup.iss.footnote' | t }}</p>
+  </aside>
+}

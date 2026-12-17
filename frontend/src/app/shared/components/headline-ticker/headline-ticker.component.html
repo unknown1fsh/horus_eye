@@ -1,0 +1,19 @@
+@if (headlines().length) {
+  <div class="ticker" role="region" [attr.aria-label]="'ticker.aria' | t">
+    <span class="ticker-label">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span>{{ 'ticker.live' | t }}</span>
+    </span>
+    <div class="ticker-viewport">
+      <div class="ticker-track">
+        @for (h of doubled(); track $index) {
+          <span class="item" [class]="'tone-' + h.tone">
+            <span class="tag">{{ h.tag }}</span>
+            <span class="text">{{ h.text }}</span>
+            <span class="sep" aria-hidden="true">◆</span>
+          </span>
+        }
+      </div>
+    </div>
+  </div>
+}

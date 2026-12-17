@@ -1,0 +1,176 @@
+<div class="world-page">
+  <app-hud-overlay />
+
+  <app-search-bar
+    [results]="searchResults()"
+    [loading]="searchLoading()"
+    (searchChange)="onSearch($event)"
+    (itemSelected)="onSearchResultSelect($event)"
+  />
+
+  <app-globe-viewer
+    #globeViewer
+    [coordinates]="globeData()"
+    [selectedIsoCode]="selectedIsoCode()"
+    [showCities]="showCityNames()"
+    [citiesOpacity]="citiesOpacity()"
+    [cameras]="cameraFeedService.items()"
+    [camerasVisible]="camerasVisible()"
+    [cameraOpacity]="cameraOpacity()"
+    [earthquakes]="earthquakeFeedService.items()"
+    [earthquakesVisible]="earthquakesVisible()"
+    [earthquakeOpacity]="earthquakeOpacity()"
+    [wildfires]="wildfireFeedService.items()"
+    [wildfiresVisible]="wildfiresVisible()"
+    [wildfireOpacity]="wildfireOpacity()"
+    [storms]="stormFeedService.items()"
+    [stormsVisible]="stormsVisible()"
+    [stormOpacity]="stormOpacity()"
+    [aircraft]="aircraftFeedService.items()"
+    [aircraftVisible]="aircraftVisible()"
+    [aircraftOpacity]="aircraftOpacity()"
+    [issPosition]="issFeedService.position()"
+    [issTrail]="issFeedService.trail()"
+    [issVisible]="issVisible()"
+    [issOpacity]="issOpacity()"
+    [gdeltEvents]="gdeltFeedService.items()"
+    [gdeltVisible]="gdeltVisible()"
+    [gdeltOpacity]="gdeltOpacity()"
+    [airQualityItems]="airQualityFeedService.items()"
+    [airQualityVisible]="airQualityVisible()"
+    [airQualityOpacity]="airQualityOpacity()"
+    (countrySelect)="onCountrySelect($event)"
+    (cameraSelect)="onCameraSelect($event)"
+    (earthquakeSelect)="onEarthquakeSelect($event)"
+    (wildfireSelect)="onWildfireSelect($event)"
+    (stormSelect)="onStormSelect($event)"
+    (aircraftSelect)="onAircraftSelect($event)"
+    (issSelect)="onIssSelect($event)"
+    (gdeltSelect)="onGdeltSelect($event)"
+    (citySelect)="onCitySelect($event)"
+    (airQualitySelect)="onAirQualitySelect($event)"
+    class="globe-viewer"
+  />
+
+  @if (globeDataService.loading()) {
+    <div class="status-overlay loading">
+      <app-loading-state />
+    </div>
+  } @else if (globeDataService.error(); as error) {
+    <div class="status-overlay error">
+      <app-error-state [message]="error" (retry)="reloadWorld()" />
+    </div>
+  }
+
+  @if (countryError(); as cErr) {
+    <div class="country-error-toast" role="alert">
+      <span>{{ cErr }}</span>
+      <button
+        type="button"
+        class="toast-dismiss"
+        [attr.aria-label]="'popup.close' | t"
+        (click)="dismissCountryError()"
+      >
+        ×
+      </button>
+    </div>
+  }
+
+  <div class="desktop-layers">
+    <app-layer-panel [dashboardId]="dashboardId" />
+  </div>
+
+  <div class="right-rail">
+    <app-world-metrics />
+    <app-intel-feed-panel (select)="onIntelSelect($event)" />
+  </div>
+
+  <app-headline-ticker />
+
+  <!-- Mobile bottom drawer trigger bar (UX-04: globe stays clear, zero data loss) -->
+  <div class="mobile-dock" role="toolbar" [attr.aria-label]="'world.drawer.aria' | t">
+    <button
+      type="button"
+      class="mobile-dock-btn"
+      [class.active]="mobileDrawer() === 'layers'"
+      [attr.aria-pressed]="mobileDrawer() === 'layers'"
+      (click)="toggleMobileDrawer('layers')"
+    >
+      {{ 'world.drawer.layers' | t }}
+    </button>
+    <button
+      type="button"
+      class="mobile-dock-btn"
+      [class.active]="mobileDrawer() === 'metrics'"
+      [attr.aria-pressed]="mobileDrawer() === 'metrics'"
+      (click)="toggleMobileDrawer('metrics')"
+    >
+      {{ 'world.drawer.metrics' | t }}
+    </button>
+    <button
+      type="button"
+      class="mobile-dock-btn"
+      [class.active]="mobileDrawer() === 'intel'"
+      [attr.aria-pressed]="mobileDrawer() === 'intel'"
+      (click)="toggleMobileDrawer('intel')"
+    >
+      {{ 'world.drawer.intel' | t }}
+    </button>
+  </div>
+
+  @if (mobileDrawer(); as activeDrawer) {
+    <section
+      class="mobile-sheet"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="('world.drawer.' + activeDrawer) | t"
+      [appDialogTrap]="true"
+      (escapeClose)="closeMobileDrawer()"
+    >
+      <header class="mobile-sheet-head">
+        <span class="mobile-sheet-title">{{ ('world.drawer.' + activeDrawer) | t }}</span>
+        <button
+          type="button"
+          class="world-popup-close"
+          [attr.aria-label]="'world.drawer.close' | t"
+          (click)="closeMobileDrawer()"
+        >
+          ×
+        </button>
+      </header>
+
+      <div class="mobile-sheet-body">
+        @switch (activeDrawer) {
+          @case ('layers') {
+            <app-layer-panel [dashboardId]="dashboardId" [embedded]="true" />
+          }
+          @case ('metrics') {
+            <app-world-metrics />
+          }
+          @case ('intel') {
+            <app-intel-feed-panel (select)="onIntelSelect($event)" />
+          }
+        }
+      </div>
+    </section>
+  }
+
+  <app-camera-popup [camera]="selectedCamera()" (close)="onCloseCamera()" />
+  <app-earthquake-popup [event]="selectedEarthquake()" (close)="onCloseEarthquake()" />
+  <app-wildfire-popup [event]="selectedWildfire()" (close)="onCloseWildfire()" />
+  <app-storm-popup [event]="selectedStorm()" (close)="onCloseStorm()" />
+  <app-aircraft-popup [event]="selectedAircraft()" (close)="onCloseAircraft()" />
+  <app-iss-popup [event]="selectedIss()" (close)="onCloseIss()" />
+  <app-gdelt-popup [event]="selectedGdelt()" (close)="onCloseGdelt()" />
+  <app-city-popup [city]="selectedCity()" (close)="onCloseCity()" />
+  <app-air-quality-popup [event]="selectedAirQuality()" (close)="onCloseAirQuality()" />
+
+  @if (selectedCountry(); as country) {
+    <app-country-info-panel
+      [country]="country"
+      [showCities]="showCityNames()"
+      (showCitiesChange)="onShowCitiesChange($event)"
+      (close)="onClosePanel()"
+    />
+  }
+</div>
