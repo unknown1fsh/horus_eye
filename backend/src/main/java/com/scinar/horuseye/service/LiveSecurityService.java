@@ -34,9 +34,14 @@ public class LiveSecurityService {
     private static final Duration CVE_TTL = Duration.ofMinutes(5);
 
     /* ── Cloud status cache ── */
-    private volatile List<Map<String, Object>> statusCache = null;
-    private volatile Instant statusCacheTime = Instant.EPOCH;
+    private volatile CloudStatusSnapshot statusCache;
     private static final Duration STATUS_TTL = Duration.ofMinutes(2);
+    private static final int MAX_COMPONENTS_PER_PROVIDER = 6;
+
+    private record CloudComponent(String name, String status) {}
+
+    private volatile boolean cveStale = false;
+    public record CloudStatusSnapshot(List<Map<String, Object>> items, Instant updatedAt, boolean stale) {}
 
     private static final String NVD_BASE = "https://services.nvd.nist.gov/rest/json/cves/2.0";
 
@@ -47,6 +52,14 @@ public class LiveSecurityService {
 
     public LiveSecurityService(WebClient webClient) {
         this.webClient = webClient;
+    }
+
+    public boolean isCveStale() {
+        return cveStale;
+    }
+
+    public Instant getCveUpdatedAt() {
+        return cveCache == null ? null : cveCacheTime;
     }
 
     /**
@@ -79,7 +92,7 @@ public class LiveSecurityService {
                     .timeout(Duration.ofSeconds(20))
                     .block();
 
-            if (json == null) return fallbackCve();
+            if (json == null) { cveStale = true; return fallbackCve(); }
 
             JsonNode root = objectMapper.readTree(json);
             JsonNode vulnerabilities = root.path("vulnerabilities");
@@ -99,7 +112,7 @@ public class LiveSecurityService {
                         .timeout(Duration.ofSeconds(20))
                         .block();
 
-                if (json == null) return fallbackCve();
+                if (json == null) { cveStale = true; return fallbackCve(); }
                 root = objectMapper.readTree(json);
                 vulnerabilities = root.path("vulnerabilities");
             }
@@ -168,13 +181,17 @@ public class LiveSecurityService {
             if (!result.isEmpty()) {
                 cveCache = result;
                 cveCacheTime = Instant.now();
+                cveStale = false;
                 LOG.info("CVE data refreshed from NIST NVD ({} entries)", result.size());
+                return result;
             }
 
-            return result.isEmpty() ? fallbackCve() : result;
+            cveStale = true;
+            return fallbackCve();
 
         } catch (Exception e) {
             LOG.warn("Failed to fetch CVEs from NVD: {}", e.getMessage());
+            cveStale = true;
             if (cveCache != null) return cveCache;
             return fallbackCve();
         }
@@ -183,62 +200,80 @@ public class LiveSecurityService {
     /**
      * Fetches real cloud/infrastructure status from public Statuspage APIs.
      */
-    public List<Map<String, Object>> fetchCloudStatus() {
-        if (statusCache != null && Instant.now().isBefore(statusCacheTime.plus(STATUS_TTL))) {
-            return statusCache;
+    public CloudStatusSnapshot fetchCloudStatus() {
+        CloudStatusSnapshot cached = statusCache;
+        if (cached != null && Instant.now().isBefore(cached.updatedAt().plus(STATUS_TTL))) {
+            return cached;
         }
 
-        List<Map<String, Object>> result = new ArrayList<>();
+        List<CloudComponent> selected = new ArrayList<>();
+        int providersWithData = 0;
+        Comparator<CloudComponent> bySeverity = Comparator.comparingInt(component -> statusPriority(component.status()));
 
         for (var entry : STATUS_APIS.entrySet()) {
-            String provider = entry.getKey();
-            String apiUrl = entry.getValue();
-            try {
-                String json = webClient.get()
-                        .uri(apiUrl)
-                        .header("Accept", "application/json")
-                        .retrieve()
-                        .bodyToMono(String.class)
-                        .timeout(Duration.ofSeconds(10))
-                        .block();
-
-                if (json == null) continue;
-                JsonNode root = objectMapper.readTree(json);
-                JsonNode components = root.path("components");
-
-                if (components.isArray()) {
-                    for (JsonNode comp : components) {
-                        // Skip group-level components and internal ones
-                        if (comp.path("group").asBoolean(false)) continue;
-                        String name = comp.path("name").asText("");
-                        if (name.isEmpty() || name.contains("Visit")) continue;
-
-                        Map<String, Object> item = new LinkedHashMap<>();
-                        item.put("service", provider + " — " + name);
-
-                        String status = comp.path("status").asText("operational");
-                        item.put("status", mapStatuspageStatus(status));
-                        item.put("source", "live");
-
-                        result.add(item);
-
-                        if (result.size() >= 12) break; // Cap total items
-                    }
-                }
-            } catch (Exception e) {
-                LOG.warn("Failed to fetch status for {}: {}", provider, e.getMessage());
+            List<CloudComponent> components = fetchComponents(entry.getKey(), entry.getValue());
+            if (!components.isEmpty()) {
+                providersWithData++;
+                components.stream().sorted(bySeverity).limit(MAX_COMPONENTS_PER_PROVIDER).forEach(selected::add);
             }
-
-            if (result.size() >= 12) break;
         }
 
-        if (!result.isEmpty()) {
-            statusCache = result;
-            statusCacheTime = Instant.now();
-            LOG.info("Cloud status refreshed ({} components)", result.size());
-        }
+        List<Map<String, Object>> result = selected.stream()
+                .sorted(bySeverity)
+                .map(component -> Map.<String, Object>of(
+                        "service", component.name(), "status", mapStatuspageStatus(component.status()), "source", "live"))
+                .toList();
 
-        return result.isEmpty() ? fallbackStatus() : result;
+        if (result.isEmpty()) {
+            return new CloudStatusSnapshot(List.of(), null, true);
+        }
+        var snapshot = new CloudStatusSnapshot(result, Instant.now(), providersWithData != STATUS_APIS.size());
+        statusCache = snapshot;
+        LOG.info("Cloud status refreshed ({} components)", result.size());
+        return snapshot;
+    }
+
+    private List<CloudComponent> fetchComponents(String provider, String url) {
+        List<CloudComponent> components = new ArrayList<>();
+        try {
+            String json = webClient.get()
+                    .uri(url)
+                    .header("Accept", "application/json")
+                    .retrieve()
+                    .bodyToMono(String.class)
+                    .timeout(Duration.ofSeconds(10))
+                    .block();
+            if (json == null) {
+                return List.of();
+            }
+            JsonNode entries = objectMapper.readTree(json).path("components");
+            if (!entries.isArray()) {
+                return List.of();
+            }
+            for (JsonNode entry : entries) {
+                String name = entry.path("name").asText("");
+                String status = entry.path("status").asText("");
+                if (!entry.path("group").asBoolean(false) && !name.isBlank()
+                        && !name.contains("Visit") && !status.isBlank()) {
+                    components.add(new CloudComponent(provider + " — " + name, status));
+                }
+            }
+        } catch (Exception ex) {
+            LOG.warn("Failed to fetch status for {}: {}", provider, ex.getClass().getSimpleName());
+            return List.of();
+        }
+        return components;
+    }
+
+    private int statusPriority(String status) {
+        return switch (status) {
+            case "major_outage" -> 0;
+            case "partial_outage" -> 1;
+            case "degraded_performance" -> 2;
+            case "under_maintenance" -> 3;
+            case "operational" -> 5;
+            default -> 4;
+        };
     }
 
     private String mapStatuspageStatus(String status) {
@@ -268,11 +303,6 @@ public class LiveSecurityService {
 
     /** Last-resort fallback if NVD API is down. Returns empty — no mock data! */
     private List<Map<String, Object>> fallbackCve() {
-        return Collections.emptyList();
-    }
-
-    /** Last-resort fallback if all status APIs are down. Returns empty — no mock data! */
-    private List<Map<String, Object>> fallbackStatus() {
         return Collections.emptyList();
     }
 }
