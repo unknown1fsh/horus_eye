@@ -3,9 +3,9 @@ package com.scinar.horuseye.service.impl;
 import com.scinar.horuseye.dto.request.CountryFilterRequest;
 import com.scinar.horuseye.entity.Continent;
 import com.scinar.horuseye.entity.Country;
+import com.scinar.horuseye.exception.CountryNotFoundException;
+import com.scinar.horuseye.exception.InvalidIsoCodeException;
 import com.scinar.horuseye.repository.CountryRepository;
-import com.scinar.horuseye.service.ExternalApiService;
-import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -13,11 +13,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -26,18 +29,11 @@ class CountryServiceImplTest {
     @Mock
     private CountryRepository countryRepository;
 
-    @Mock
-    private ExternalApiService externalApiService;
-
-    @Mock
-    private EntityManager entityManager;
-
     @InjectMocks
     private CountryServiceImpl countryService;
 
     @Test
     void getAll_returnsCountriesWithContinentData() {
-        when(countryRepository.count()).thenReturn(1L);
         when(countryRepository.findAllActive()).thenReturn(List.of(sampleCountry()));
 
         var response = countryService.getAll(new CountryFilterRequest(null, null));
@@ -48,20 +44,18 @@ class CountryServiceImplTest {
     }
 
     @Test
-    void getAll_syncsWhenDatabaseEmpty() {
-        when(countryRepository.count()).thenReturn(0L, 1L);
-        when(countryRepository.findAllActive()).thenReturn(List.of(sampleCountry()));
+    void getAll_doesNotCallAnyExternalApiWhenDatabaseEmpty() {
+        when(countryRepository.findAllActive()).thenReturn(List.of());
 
-        countryService.getAll(new CountryFilterRequest(null, null));
+        var response = countryService.getAll(new CountryFilterRequest(null, null));
 
-        verify(externalApiService).syncAllCountries();
-        verify(entityManager).flush();
-        verify(entityManager).clear();
+        assertThat(response.data()).isEmpty();
+        verify(countryRepository).findAllActive();
+        verifyNoMoreInteractions(countryRepository);
     }
 
     @Test
     void getAll_usesSearchRepository() {
-        when(countryRepository.count()).thenReturn(2L);
         when(countryRepository.searchByName("TR")).thenReturn(List.of(sampleCountry()));
 
         var response = countryService.getAll(new CountryFilterRequest("TR", null));
@@ -72,15 +66,45 @@ class CountryServiceImplTest {
     }
 
     @Test
-    void getGlobeData_syncsWhenDatabaseEmpty() {
-        when(countryRepository.count()).thenReturn(0L, 1L);
+    void getGlobeData_readsOnlyFromDatabase() {
         when(countryRepository.findAllActive()).thenReturn(List.of(sampleCountry()));
 
         var response = countryService.getGlobeData();
 
-        verify(externalApiService).syncAllCountries();
         assertThat(response.data()).hasSize(1);
         assertThat(response.data().get(0).isoCode()).isEqualTo("TR");
+        verify(countryRepository).findAllActive();
+        verifyNoMoreInteractions(countryRepository);
+    }
+
+    @Test
+    void getByIsoCode_returnsCountryFromDatabaseCaseInsensitively() {
+        when(countryRepository.findActiveByIsoCode("TR")).thenReturn(Optional.of(sampleCountry()));
+
+        var response = countryService.getByIsoCode("tr");
+
+        assertThat(response.data().isoCode()).isEqualTo("TR");
+        verify(countryRepository).findActiveByIsoCode("TR");
+    }
+
+    @Test
+    void getByIsoCode_rejectsInvalidFormatWithBadRequestException() {
+        for (String invalid : List.of("T", "TUR", "TUR1", "12", "Turkey", "T ", "a-b")) {
+            assertThatThrownBy(() -> countryService.getByIsoCode(invalid))
+                    .isInstanceOf(InvalidIsoCodeException.class);
+        }
+        verify(countryRepository, never()).findActiveByIsoCode(anyString());
+        verifyNoMoreInteractions(countryRepository);
+    }
+
+    @Test
+    void getByIsoCode_throwsNotFoundWhenMissingInDatabase() {
+        when(countryRepository.findActiveByIsoCode("ZZ")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> countryService.getByIsoCode("ZZ"))
+                .isInstanceOf(CountryNotFoundException.class);
+        verify(countryRepository).findActiveByIsoCode("ZZ");
+        verifyNoMoreInteractions(countryRepository);
     }
 
     private Country sampleCountry() {

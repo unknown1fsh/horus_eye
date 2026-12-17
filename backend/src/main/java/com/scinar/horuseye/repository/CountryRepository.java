@@ -15,6 +15,9 @@ public interface CountryRepository extends JpaRepository<Country, Long> {
     @Query("SELECT c FROM Country c JOIN FETCH c.continent WHERE c.isoCode = :isoCode")
     Optional<Country> findByIsoCode(@Param("isoCode") String isoCode);
 
+    @Query("SELECT c FROM Country c JOIN FETCH c.continent WHERE c.isoCode = :isoCode AND c.deletedAt IS NULL")
+    Optional<Country> findActiveByIsoCode(@Param("isoCode") String isoCode);
+
     @Query("SELECT c FROM Country c JOIN FETCH c.continent WHERE c.continent.id = :continentId AND c.deletedAt IS NULL")
     List<Country> findByContinentId(@Param("continentId") Long continentId);
 
