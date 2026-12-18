@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16.9-alpine
     environment:
       POSTGRES_DB: horus_eye
       POSTGRES_USER: postgres
@@ -12,10 +12,11 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+      start_period: 10s
     restart: unless-stopped
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.1-alpine
     command: ["redis-server", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -28,16 +29,24 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile.backend
-    ports:
-      - "8080:8080"
     environment:
+      SPRING_PROFILES_ACTIVE: prod
       DATABASE_URL: jdbc:postgresql://postgres:5432/horus_eye
-      DB_USER: postgres
-      DB_PASSWORD: ${DB_PASSWORD}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_APP_PASSWORD:-${DB_PASSWORD}}
       SERVER_PORT: 8080
-      ALLOWED_ORIGIN: http://localhost:4200
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost}
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      EQUIBLES_API_KEY: ${EQUIBLES_API_KEY:-}
+      EQUIBLES_CACHE_TTL_MINUTES: ${EQUIBLES_CACHE_TTL_MINUTES:-360}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      RATE_LIMIT_TRUST_FORWARDED: ${RATE_LIMIT_TRUST_FORWARDED:-true}
+      RATE_LIMIT_TRUSTED_PROXY_HOPS: ${RATE_LIMIT_TRUSTED_PROXY_HOPS:-2}
+      RATE_LIMIT_DEFAULT_PER_MINUTE: ${RATE_LIMIT_DEFAULT_PER_MINUTE:-120}
+      RATE_LIMIT_WAITLIST_PER_HOUR: ${RATE_LIMIT_WAITLIST_PER_HOUR:-5}
+      STREAM_MAX_CONNECTIONS_PER_IP: ${STREAM_MAX_CONNECTIONS_PER_IP:-3}
+      STREAM_MAX_CONNECTIONS: ${STREAM_MAX_CONNECTIONS:-500}
       JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70 -XX:+UseG1GC"
     depends_on:
       postgres:
@@ -57,12 +66,12 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.frontend
     ports:
-      - "4200:80"
+      - "127.0.0.1:${HTTP_PORT:-8088}:8080"
     depends_on:
       backend:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost/ >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ >/dev/null || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 6

@@ -1,0 +1,14 @@
+@if (pathData(); as path) {
+  <svg
+    class="sparkline-svg"
+    [class.compact]="compact()"
+    [class]="'tone-' + tone()"
+    viewBox="0 0 100 30"
+    preserveAspectRatio="none"
+    role="img"
+    [attr.aria-label]="label() || null"
+    [attr.aria-hidden]="label() ? null : 'true'"
+  >
+    <path [attr.d]="path" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+}

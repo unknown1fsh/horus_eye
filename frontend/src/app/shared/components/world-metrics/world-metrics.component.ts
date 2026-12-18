@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { LayerStateService } from '../../services/layer-state.service';
 import { LocaleService } from '../../services/locale.service';
 import { TranslatePipe } from '../../i18n/t.pipe';
@@ -10,156 +10,9 @@ const WORLD = 'world' as const;
   selector: 'app-world-metrics',
   standalone: true,
   imports: [TranslatePipe],
-  template: `
-    <aside class="metrics">
-      <div class="clock-card">
-        <div class="clock-row">
-          <span class="clock-label">UTC</span>
-          <span class="clock-time">{{ utc() }}</span>
-        </div>
-        <div class="clock-row local">
-          <span class="clock-label">{{ tzLabel() }}</span>
-          <span class="clock-time">{{ local() }}</span>
-        </div>
-        <div class="clock-date">{{ utcDate() }}</div>
-      </div>
-
-      <div class="status-card">
-        <span class="online-dot"></span>
-        <div class="status-text">
-          <span class="status-main">{{ 'metrics.online' | t }}</span>
-          <span class="status-sub">{{ activeCount() }} / {{ totalCount() }} {{ 'metrics.layers' | t }}</span>
-        </div>
-        <span class="tracked">{{ trackedTotal() }}</span>
-      </div>
-
-      <div class="tiles">
-        @for (tile of tiles(); track tile.id) {
-          <div class="tile" [style.--accent]="tile.color">
-            <div class="tile-top">
-              <span class="tile-icon">{{ tile.icon }}</span>
-              @if (tile.loading) { <span class="tile-spin"></span> }
-            </div>
-            <span class="tile-value">{{ tile.count == null ? '—' : tile.count }}</span>
-            <span class="tile-name">{{ tile.name }}</span>
-          </div>
-        } @empty {
-          <div class="tiles-empty">{{ 'metrics.empty' | t }}</div>
-        }
-      </div>
-    </aside>
-  `,
-  styles: [`
-    .metrics {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .clock-card, .status-card {
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      border-radius: 14px;
-      box-shadow: var(--panel-shadow);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-
-    .clock-card { padding: 13px 16px; }
-    .clock-row {
-      display: flex; align-items: baseline; justify-content: space-between;
-    }
-    .clock-row.local { margin-top: 3px; }
-    .clock-label {
-      font-size: 10px; font-weight: 700; letter-spacing: 1.4px;
-      color: var(--fg-muted); text-transform: uppercase;
-    }
-    .clock-time {
-      font-size: 21px; font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--fg-strong);
-      letter-spacing: 0.5px;
-      font-feature-settings: 'tnum';
-    }
-    .clock-row.local .clock-time { font-size: 14px; color: var(--accent-cyan); }
-    .clock-date {
-      margin-top: 7px; padding-top: 7px;
-      border-top: 1px solid var(--panel-border);
-      font-size: 10.5px; color: var(--fg-muted);
-      letter-spacing: 0.4px; text-transform: uppercase;
-    }
-
-    .status-card {
-      display: flex; align-items: center; gap: 10px;
-      padding: 11px 14px;
-    }
-    .online-dot {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: #22c55e; box-shadow: 0 0 10px #22c55e;
-      animation: blink 2.4s ease-in-out infinite;
-    }
-    @keyframes blink { 50% { opacity: 0.4; } }
-    .status-text { display: flex; flex-direction: column; }
-    .status-main {
-      font-size: 11px; font-weight: 700; letter-spacing: 1px;
-      text-transform: uppercase; color: #22c55e;
-    }
-    .status-sub { font-size: 10.5px; color: var(--fg-muted); }
-    .tracked {
-      margin-left: auto;
-      font-size: 16px; font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--fg-strong);
-    }
-
-    .tiles {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-    .tile {
-      display: flex; flex-direction: column; gap: 2px;
-      padding: 11px 12px;
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      border-top: 2px solid var(--accent);
-      border-radius: 12px;
-      box-shadow: var(--panel-shadow);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-    .tile-top { display: flex; align-items: center; justify-content: space-between; height: 16px; }
-    .tile-icon { font-size: 13px; color: var(--accent); }
-    .tile-spin {
-      width: 9px; height: 9px; border-radius: 50%;
-      border: 1.5px solid var(--panel-border);
-      border-top-color: var(--accent);
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .tile-value {
-      font-size: 22px; font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--fg-strong); line-height: 1.1;
-    }
-    .tile-name {
-      font-size: 10px; color: var(--fg-muted);
-      text-transform: uppercase; letter-spacing: 0.5px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .tiles-empty {
-      grid-column: 1 / -1;
-      padding: 18px 12px; text-align: center;
-      font-size: 11px; color: var(--fg-muted);
-      background: var(--panel-bg);
-      border: 1px dashed var(--panel-border);
-      border-radius: 12px;
-    }
-    .tiles { max-height: 46vh; }
-  `]
+  templateUrl: './world-metrics.component.html',
+  styleUrl: './world-metrics.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class WorldMetricsComponent implements OnInit, OnDestroy {
   private readonly layerState = inject(LayerStateService);
@@ -185,12 +38,22 @@ export class WorldMetricsComponent implements OnInit, OnDestroy {
   protected readonly utc = computed(() =>
     new Date(this.nowMs()).toISOString().slice(11, 19)
   );
-  protected readonly local = computed(() =>
-    new Date(this.nowMs()).toLocaleTimeString(undefined, { hour12: false })
-  );
-  protected readonly utcDate = computed(() =>
-    new Date(this.nowMs()).toUTCString().slice(0, 16)
-  );
+
+  protected readonly local = computed(() => {
+    const bcp47 = this.locale.locale() === 'tr' ? 'tr-TR' : 'en-US';
+    return new Date(this.nowMs()).toLocaleTimeString(bcp47, { hour12: false });
+  });
+
+  protected readonly utcDate = computed(() => {
+    const bcp47 = this.locale.locale() === 'tr' ? 'tr-TR' : 'en-US';
+    return new Intl.DateTimeFormat(bcp47, {
+      weekday: 'short',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC'
+    }).format(new Date(this.nowMs()));
+  });
 
   private readonly worldLayers = computed(() => this.layerState.definitionsFor(WORLD));
 
@@ -198,14 +61,18 @@ export class WorldMetricsComponent implements OnInit, OnDestroy {
     const state = this.layerState.state();
     return this.worldLayers().filter(d => state[d.id].enabled).length;
   });
+
   protected readonly totalCount = computed(() => this.worldLayers().length);
 
   protected readonly trackedTotal = computed(() => {
     const state = this.layerState.state();
-    return this.worldLayers().reduce((sum, d) => {
-      const s = state[d.id];
-      return sum + (s.enabled && s.count ? s.count : 0);
-    }, 0).toLocaleString();
+    const bcp47 = this.locale.locale() === 'tr' ? 'tr-TR' : 'en-US';
+    return this.worldLayers()
+      .reduce((sum, d) => {
+        const s = state[d.id];
+        return sum + (s.enabled && s.count ? s.count : 0);
+      }, 0)
+      .toLocaleString(bcp47);
   });
 
   protected readonly tiles = computed(() => {

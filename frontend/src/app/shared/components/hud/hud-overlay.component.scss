@@ -1,0 +1,55 @@
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hud-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, transparent 48%, rgba(5, 7, 13, 0.42) 100%);
+}
+
+.bracket {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--accent-gold-border);
+  opacity: 0.45;
+}
+
+.bracket.tl {
+  top: 72px;
+  left: 16px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.bracket.tr {
+  top: 72px;
+  right: 16px;
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.bracket.bl {
+  bottom: 52px;
+  left: 16px;
+  border-right: 0;
+  border-top: 0;
+}
+
+.bracket.br {
+  bottom: 52px;
+  right: 16px;
+  border-left: 0;
+  border-top: 0;
+}
+
+@media (max-width: 900px) {
+  .bracket {
+    display: none;
+  }
+}

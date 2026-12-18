@@ -10,6 +10,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 /**
@@ -33,9 +34,21 @@ public class LiveMarketService {
     private static final Duration FOREX_TTL = Duration.ofMinutes(5);
 
     /* ── Crypto cache ── */
-    private volatile List<Map<String, Object>> cryptoCache = null;
-    private volatile Instant cryptoCacheTime = Instant.EPOCH;
     private static final Duration CRYPTO_TTL = Duration.ofSeconds(30);
+    private static final Duration CRYPTO_MAX_OBSERVATION_AGE = Duration.ofMinutes(5);
+    private volatile CryptoSnapshot cryptoCache;
+
+    public record CryptoSnapshot(List<Map<String, Object>> items, Instant fetchedAt, Instant observedAt,
+                                 boolean fetchFailed) {
+
+        public boolean stale() {
+            Instant now = Instant.now();
+            return fetchFailed || observedAt == null || observedAt.isAfter(now)
+                    || observedAt.isBefore(now.minus(CRYPTO_MAX_OBSERVATION_AGE));
+        }
+    }
+
+    private volatile boolean forexStale = false;
 
     private static final String FOREX_URL = "https://open.er-api.com/v6/latest/USD";
     private static final String CRYPTO_URL = "https://api.coingecko.com/api/v3/coins/markets"
@@ -47,6 +60,14 @@ public class LiveMarketService {
 
     public LiveMarketService(WebClient webClient) {
         this.webClient = webClient;
+    }
+
+    public boolean isForexStale() {
+        return forexStale;
+    }
+
+    public Instant getForexUpdatedAt() {
+        return forexCache == null ? null : forexCacheTime;
     }
 
     /**
@@ -67,14 +88,16 @@ public class LiveMarketService {
                     .timeout(Duration.ofSeconds(10))
                     .block();
 
-            if (json == null) return Collections.emptyMap();
+            if (json == null) { forexStale = true; return Collections.emptyMap(); }
             Map<String, Object> parsed = objectMapper.readValue(json, new TypeReference<>() {});
             forexCache = parsed;
             forexCacheTime = Instant.now();
+            forexStale = false;
             LOG.info("Forex rates refreshed from ExchangeRate API");
             return extractRates(parsed);
         } catch (Exception e) {
             LOG.warn("Failed to fetch forex rates: {}", e.getMessage());
+            forexStale = true;
             // Return stale cache if available
             if (forexCache != null) return extractRates(forexCache);
             return Collections.emptyMap();
@@ -103,9 +126,10 @@ public class LiveMarketService {
      * Source: CoinGecko free API.
      */
     @SuppressWarnings("unchecked")
-    public List<Map<String, Object>> fetchCryptoMarkets() {
-        if (cryptoCache != null && Instant.now().isBefore(cryptoCacheTime.plus(CRYPTO_TTL))) {
-            return cryptoCache;
+    public CryptoSnapshot fetchCryptoMarkets() {
+        CryptoSnapshot cached = cryptoCache;
+        if (cached != null && Instant.now().isBefore(cached.fetchedAt().plus(CRYPTO_TTL))) {
+            return cached;
         }
 
         try {
@@ -117,14 +141,23 @@ public class LiveMarketService {
                     .timeout(Duration.ofSeconds(15))
                     .block();
 
-            if (json == null) return Collections.emptyList();
-
-            JsonNode root = objectMapper.readTree(json);
-            if (!root.isArray()) return Collections.emptyList();
+            JsonNode root = json == null ? null : objectMapper.readTree(json);
+            if (root == null || !root.isArray() || root.isEmpty()) {
+                return failedCryptoRefresh(cached);
+            }
 
             List<Map<String, Object>> result = new ArrayList<>();
+            Instant oldestObservation = null;
+            boolean allObservationsDated = true;
+            Instant fetchedAt = Instant.now();
 
             for (JsonNode coin : root) {
+                Instant observedAt = observationTime(coin);
+                if (observedAt == null || observedAt.isAfter(fetchedAt)) {
+                    allObservationsDated = false;
+                } else if (oldestObservation == null || observedAt.isBefore(oldestObservation)) {
+                    oldestObservation = observedAt;
+                }
                 Map<String, Object> item = new LinkedHashMap<>();
                 item.put("symbol", coin.path("symbol").asText("").toUpperCase());
                 item.put("price", coin.path("current_price").asDouble(0));
@@ -153,14 +186,28 @@ public class LiveMarketService {
                 result.add(item);
             }
 
-            cryptoCache = result;
-            cryptoCacheTime = Instant.now();
+            var snapshot = new CryptoSnapshot(List.copyOf(result), fetchedAt,
+                    allObservationsDated ? oldestObservation : null, false);
+            cryptoCache = snapshot;
             LOG.info("Crypto markets refreshed from CoinGecko ({} coins)", result.size());
-            return result;
+            return snapshot;
         } catch (Exception e) {
             LOG.warn("Failed to fetch crypto markets: {}", e.getMessage());
-            if (cryptoCache != null) return cryptoCache;
-            return Collections.emptyList();
+            return failedCryptoRefresh(cached);
+        }
+    }
+
+    private CryptoSnapshot failedCryptoRefresh(CryptoSnapshot cached) {
+        return cached == null
+                ? new CryptoSnapshot(List.of(), Instant.EPOCH, null, true)
+                : new CryptoSnapshot(cached.items(), cached.fetchedAt(), cached.observedAt(), true);
+    }
+
+    private Instant observationTime(JsonNode coin) {
+        try {
+            return Instant.parse(coin.path("last_updated").asText(""));
+        } catch (DateTimeParseException ex) {
+            return null;
         }
     }
 

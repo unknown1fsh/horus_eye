@@ -1,0 +1,12 @@
+<div
+  class="status-pill"
+  role="status"
+  aria-live="polite"
+  [class.connected]="state() === 'connected'"
+  [class.connecting]="state() === 'connecting'"
+  [class.down]="state() === 'disconnected'"
+  [attr.title]="tooltip()"
+>
+  <span class="dot" aria-hidden="true"></span>
+  <span class="label">{{ labelText() }}</span>
+</div>

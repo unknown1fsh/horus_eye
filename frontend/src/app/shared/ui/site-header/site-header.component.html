@@ -1,0 +1,65 @@
+<a class="skip-link" href="#main-content">{{ 'a11y.skipToContent' | t }}</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand-link" routerLink="/" (click)="closeMenu()" [attr.aria-label]="'brand.homeAria' | t">
+      <app-horus-logo size="md" [showWordmark]="true" [decorative]="true" />
+    </a>
+
+    <nav class="desktop-nav" [attr.aria-label]="'nav.primaryAria' | t">
+      <a class="nav-link" routerLink="/app/world" routerLinkActive="active">
+        {{ 'nav.site.globe' | t }}
+      </a>
+      <a class="nav-link" routerLink="/pricing" routerLinkActive="active">
+        {{ 'nav.site.pricing' | t }}
+      </a>
+      <a class="nav-link" routerLink="/legal/sources" routerLinkActive="active">
+        {{ 'nav.site.sources' | t }}
+      </a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="utility-controls">
+        <app-theme-switcher />
+        <app-locale-switcher />
+      </div>
+
+      <a appUiButton variant="gold" size="sm" routerLink="/app/world" class="launch-cta">
+        {{ 'landing.cta.openGlobe' | t }}
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="site-mobile-nav"
+        [attr.aria-label]="menuOpen() ? ('nav.site.closeMenu' | t) : ('nav.site.openMenu' | t)"
+        (click)="toggleMenu()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          @if (menuOpen()) {
+            <path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          } @else {
+            <path d="M4 7 H20 M4 12 H20 M4 17 H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          }
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  @if (menuOpen()) {
+    <nav id="site-mobile-nav" class="mobile-drawer" [attr.aria-label]="'nav.primaryAria' | t">
+      <a class="mobile-link" routerLink="/" (click)="closeMenu()">{{ 'nav.site.home' | t }}</a>
+      <a class="mobile-link" routerLink="/app/world" (click)="closeMenu()">{{ 'nav.site.globe' | t }}</a>
+      <a class="mobile-link" routerLink="/pricing" (click)="closeMenu()">{{ 'nav.site.pricing' | t }}</a>
+      <a class="mobile-link" routerLink="/legal/sources" (click)="closeMenu()">{{ 'nav.site.sources' | t }}</a>
+      <div class="mobile-controls">
+        <app-theme-switcher />
+        <app-locale-switcher />
+      </div>
+      <a appUiButton variant="gold" size="md" [fullWidth]="true" routerLink="/app/world" (click)="closeMenu()">
+        {{ 'landing.cta.openGlobe' | t }}
+      </a>
+    </nav>
+  }
+</header>

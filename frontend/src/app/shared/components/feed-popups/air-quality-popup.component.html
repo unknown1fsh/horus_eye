@@ -1,0 +1,47 @@
+@if (event(); as aqi) {
+  <aside
+    class="world-popup"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="aqi-popup-title"
+    tabindex="-1"
+    [appDialogTrap]="true"
+    (escapeClose)="close.emit()"
+  >
+    <header class="world-popup-head">
+      <span class="aqi-dot" [class]="'tone-' + levelTone()" aria-hidden="true">●</span>
+      <h3 id="aqi-popup-title" class="world-popup-title">{{ aqi.city }}</h3>
+      <button type="button" class="world-popup-close" (click)="close.emit()" [attr.aria-label]="'popup.close' | t">×</button>
+    </header>
+
+    <div class="aqi-summary" [class]="'tone-' + levelTone()">
+      <span class="aqi-value">{{ aqi.aqi }}</span>
+      <span class="aqi-level">{{ levelText() }}</span>
+    </div>
+
+    <div class="world-popup-grid">
+      <div class="world-popup-cell">
+        <span class="world-popup-label">PM2.5</span>
+        <span class="world-popup-value mono">{{ aqi.pm25 | number:'1.1-1' }} µg/m³</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">PM10</span>
+        <span class="world-popup-value mono">{{ aqi.pm10 | number:'1.1-1' }} µg/m³</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">NO₂</span>
+        <span class="world-popup-value mono">{{ aqi.no2 | number:'1.1-1' }} µg/m³</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">O₃</span>
+        <span class="world-popup-value mono">{{ aqi.ozone | number:'1.1-1' }} µg/m³</span>
+      </div>
+    </div>
+
+    <div class="world-popup-value mono aqi-coord">
+      {{ aqi.lat | number:'1.2-2' }}°, {{ aqi.lng | number:'1.2-2' }}°
+    </div>
+
+    <p class="world-popup-footnote">{{ 'popup.aqi.footnote' | t }}</p>
+  </aside>
+}

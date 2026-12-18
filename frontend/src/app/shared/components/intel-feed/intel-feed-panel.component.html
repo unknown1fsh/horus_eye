@@ -1,0 +1,48 @@
+<section class="intel" [class.collapsed]="collapsed()" [attr.aria-label]="'intel.title' | t">
+  <header class="intel-head">
+    <button
+      class="head-toggle"
+      type="button"
+      (click)="collapsed.set(!collapsed())"
+      [attr.aria-expanded]="!collapsed()"
+      [attr.aria-label]="'intel.toggle' | t"
+    >
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span class="head-title">{{ 'intel.title' | t }}</span>
+      <span class="head-count">{{ events().length }}</span>
+      <span class="chevron" aria-hidden="true">{{ collapsed() ? '▸' : '▾' }}</span>
+    </button>
+  </header>
+
+  @if (!collapsed()) {
+    <div class="intel-filters" role="group" [attr.aria-label]="'intel.title' | t">
+      @for (f of filters; track f.id) {
+        <button
+          class="filter-chip"
+          type="button"
+          [class.active]="filter() === f.id"
+          [attr.aria-pressed]="filter() === f.id"
+          (click)="filter.set(f.id)"
+        >
+          <span aria-hidden="true">{{ f.icon }}</span>
+          <span>{{ f.labelKey | t }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="intel-list">
+      @for (e of events(); track e.kind + '-' + e.id + '-' + $index) {
+        <button class="row" type="button" [class]="'kind-' + e.kind" (click)="select.emit(e)">
+          <span class="row-icon" [class]="'sev-' + e.severity" aria-hidden="true">{{ iconOf(e.kind) }}</span>
+          <span class="row-body">
+            <span class="row-title">{{ e.title }}</span>
+            <span class="row-meta">{{ e.meta }}</span>
+          </span>
+          <span class="row-time">{{ ago(e.time) }}</span>
+        </button>
+      } @empty {
+        <div class="intel-empty">{{ 'intel.empty' | t }}</div>
+      }
+    </div>
+  }
+</section>

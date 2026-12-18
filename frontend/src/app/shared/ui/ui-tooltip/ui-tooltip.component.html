@@ -1,0 +1,22 @@
+<span
+  class="tooltip-host"
+  (mouseenter)="show()"
+  (mouseleave)="hide()"
+  (focusin)="show()"
+  (focusout)="hide()"
+>
+  <span class="tooltip-trigger" [attr.aria-describedby]="text() ? tooltipId : null">
+    <ng-content />
+  </span>
+
+  @if (visible() && text()) {
+    <span
+      class="tooltip-bubble"
+      [class]="'place-' + placement()"
+      [id]="tooltipId"
+      role="tooltip"
+    >
+      {{ text() }}
+    </span>
+  }
+</span>

@@ -1,0 +1,12 @@
+.storm-icon {
+  color: var(--accent-lapis-bright);
+  font-size: var(--text-base);
+}
+
+.source-list {
+  list-style: none;
+  margin-top: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

@@ -1,0 +1,65 @@
+<div class="search-container">
+  <div class="search-box">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.35-4.35" />
+    </svg>
+    <input
+      #searchInput
+      type="text"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-controls="horus-search-listbox"
+      [attr.aria-expanded]="dropdownOpen() && searchTerm.length > 0"
+      [attr.aria-label]="'search.ariaLabel' | t"
+      [(ngModel)]="searchTerm"
+      (input)="onSearch()"
+      (keydown)="onKeydown($event)"
+      (focus)="dropdownOpen.set(true)"
+      [placeholder]="placeholder()"
+      class="search-input"
+      autocomplete="off"
+    />
+    @if (loading()) {
+      <span class="search-spinner" aria-hidden="true"></span>
+    } @else if (searchTerm.length > 0) {
+      <button
+        type="button"
+        class="clear-btn"
+        [attr.aria-label]="'search.clear' | t"
+        (click)="clearSearch()"
+      >
+        ×
+      </button>
+    }
+  </div>
+
+  @if (dropdownOpen() && searchTerm.length > 0) {
+    <ul id="horus-search-listbox" class="search-results" role="listbox">
+      @if (loading()) {
+        <li class="search-result-item muted">{{ 'search.searching' | t }}</li>
+        @for (i of [0, 1, 2]; track i) {
+          <li class="search-result-item">
+            <app-skeleton shape="bar" width="60%" height="12px" />
+            <app-skeleton shape="bar" width="35%" height="10px" />
+          </li>
+        }
+      } @else if (results().length === 0) {
+        <li class="search-result-item muted">{{ 'search.noResults' | t }}</li>
+      } @else {
+        @for (item of results(); track item.id; let i = $index) {
+          <li
+            role="option"
+            class="search-result-item"
+            [class.active]="i === highlightedIndex()"
+            [attr.aria-selected]="i === highlightedIndex()"
+            (mousedown)="selectItem(item)"
+          >
+            <span class="country-name">{{ isEn() ? item.name : item.nameTr }}</span>
+            <span class="country-meta">{{ item.meta }}</span>
+          </li>
+        }
+      }
+    </ul>
+  }
+</div>

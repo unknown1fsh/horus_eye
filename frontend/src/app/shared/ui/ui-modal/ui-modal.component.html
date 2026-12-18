@@ -1,0 +1,52 @@
+@if (open()) {
+  <div
+    class="modal-backdrop"
+    role="presentation"
+    (click)="onBackdropClick($event)"
+  >
+    <div
+      #dialogPanel
+      class="modal-panel"
+      [class]="'size-' + size()"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="titleId"
+      tabindex="-1"
+    >
+      <header class="modal-header">
+        <div class="header-copy">
+          @if (eyebrow()) {
+            <span class="eyebrow">{{ eyebrow() }}</span>
+          }
+          <h2 class="modal-title" [id]="titleId">{{ title() }}</h2>
+        </div>
+
+        @if (dismissible()) {
+          <button
+            type="button"
+            class="close-btn"
+            [attr.aria-label]="'popup.close' | t"
+            (click)="requestClose()"
+          >
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M5 5 L15 15 M15 5 L5 15"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        }
+      </header>
+
+      <div class="modal-body">
+        <ng-content />
+      </div>
+
+      <footer class="modal-footer">
+        <ng-content select="[modal-footer]" />
+      </footer>
+    </div>
+  </div>
+}

@@ -1,0 +1,39 @@
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="brand-anchor" routerLink="/" [attr.aria-label]="'brand.homeAria' | t">
+        <app-horus-logo size="md" [showWordmark]="true" [decorative]="true" />
+      </a>
+      <p class="footer-tagline">{{ 'footer.tagline' | t }}</p>
+    </div>
+
+    <div class="footer-columns">
+      <div class="footer-col">
+        <h3 class="col-heading">{{ 'footer.product' | t }}</h3>
+        <ul class="col-list">
+          <li><a routerLink="/app/world">{{ 'nav.dashboard.world.name' | t }}</a></li>
+          <li><a routerLink="/app/finance">{{ 'nav.dashboard.finance.name' | t }}</a></li>
+          <li><a routerLink="/app/commodity">{{ 'nav.dashboard.commodity.name' | t }}</a></li>
+          <li><a routerLink="/app/tech">{{ 'nav.dashboard.tech.name' | t }}</a></li>
+          <li><a routerLink="/pricing">{{ 'nav.site.pricing' | t }}</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="col-heading">{{ 'footer.legal' | t }}</h3>
+        <ul class="col-list">
+          <li><a routerLink="/legal/privacy">{{ 'legal.nav.privacy' | t }}</a></li>
+          <li><a routerLink="/legal/terms">{{ 'legal.nav.terms' | t }}</a></li>
+          <li><a routerLink="/legal/kvkk">{{ 'legal.nav.kvkk' | t }}</a></li>
+          <li><a routerLink="/legal/sources">{{ 'legal.nav.sources' | t }}</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <hr class="gold-divider" aria-hidden="true" />
+
+  <div class="footer-bottom">
+    <p class="copyright">© {{ year }} Horus Eye · {{ 'footer.notice' | t }}</p>
+  </div>
+</footer>

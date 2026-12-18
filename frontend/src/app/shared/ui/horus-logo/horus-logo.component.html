@@ -1,0 +1,68 @@
+<span class="horus-logo" [class]="'size-' + size()">
+  <svg
+    class="wedjat-svg"
+    viewBox="0 0 80 56"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    [attr.aria-hidden]="decorative() ? 'true' : null"
+    [attr.role]="decorative() ? null : 'img'"
+    [attr.aria-label]="decorative() ? null : 'Horus Eye'"
+  >
+    <!-- Celestial Brow -->
+    <path
+      class="stroke-gold"
+      d="M10 15.5 C24 5.5, 52 5.5, 68 13.5"
+      stroke-width="2.1"
+      stroke-linecap="round"
+    />
+    <!-- Outer Wedjat Eye -->
+    <path
+      class="eye-fill stroke-gold-bright"
+      d="M10 26 C21 14, 53 14, 65 26 C53 37, 21 37, 10 26 Z"
+      stroke-width="1.9"
+      stroke-linejoin="round"
+    />
+    <!-- Extended Cosmetic Tail -->
+    <path
+      class="stroke-gold"
+      d="M64 26 L73 24.2"
+      stroke-width="1.9"
+      stroke-linecap="round"
+    />
+    <!-- Inner Corner Tail -->
+    <path
+      class="stroke-gold"
+      d="M10.5 26 L6 27.5"
+      stroke-width="1.6"
+      stroke-linecap="round"
+    />
+    <!-- Lapis Iris Ring & Starlight Pupil -->
+    <circle class="iris-fill stroke-gold-bright" cx="37.5" cy="25.5" r="7.4" stroke-width="1.5" />
+    <circle class="pupil-fill" cx="37.5" cy="25.5" r="3" />
+    <circle class="glint-fill" cx="40.1" cy="23.2" r="1.35" />
+    <!-- Vertical Teardrop Mark -->
+    <path
+      class="stroke-gold"
+      d="M36 35 L34.2 48.5"
+      stroke-width="1.9"
+      stroke-linecap="round"
+    />
+    <!-- Falcon Spiral Mark -->
+    <path
+      class="stroke-gold"
+      d="M41.5 34.5 C46 42.5, 55 46.5, 62 43.2 C66.2 41.2, 65.2 36.2, 60.8 36.7 C57.8 37.1, 57.4 40.1, 59.8 40.9"
+      stroke-width="1.9"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+
+  @if (showWordmark()) {
+    <span class="wordmark">
+      <span class="wordmark-name">HORUS<span class="wordmark-accent">EYE</span></span>
+      @if (subtitle()) {
+        <span class="wordmark-sub">{{ subtitle() }}</span>
+      }
+    </span>
+  }
+</span>

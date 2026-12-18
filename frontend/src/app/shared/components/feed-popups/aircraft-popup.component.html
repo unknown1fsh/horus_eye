@@ -1,0 +1,52 @@
+@if (event(); as ac) {
+  <aside
+    class="world-popup"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="aircraft-popup-title"
+    tabindex="-1"
+    [appDialogTrap]="true"
+    (escapeClose)="close.emit()"
+  >
+    <header class="world-popup-head">
+      <span class="popup-icon" aria-hidden="true">✈</span>
+      <h3 id="aircraft-popup-title" class="world-popup-title">{{ ac.callsign || ac.icao24 }}</h3>
+      <button type="button" class="world-popup-close" (click)="close.emit()" [attr.aria-label]="'popup.close' | t">×</button>
+    </header>
+
+    <div class="world-popup-grid">
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.aircraft.origin' | t }}</span>
+        <span class="world-popup-value">{{ ac.originCountry || '—' }}</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.aircraft.icao24' | t }}</span>
+        <span class="world-popup-value mono">{{ ac.icao24 }}</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.location' | t }}</span>
+        <span class="world-popup-value mono">{{ ac.lat | number:'1.2-2' }}, {{ ac.lng | number:'1.2-2' }}</span>
+      </div>
+      @if (ac.altitudeM != null) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'popup.aircraft.altitude' | t }}</span>
+          <span class="world-popup-value mono">{{ ac.altitudeM | number:'1.0-0' }} m</span>
+        </div>
+      }
+      @if (ac.velocityMs != null) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'popup.aircraft.velocity' | t }}</span>
+          <span class="world-popup-value mono">{{ (ac.velocityMs * 3.6) | number:'1.0-0' }} km/h</span>
+        </div>
+      }
+      @if (ac.headingDeg != null) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'popup.aircraft.heading' | t }}</span>
+          <span class="world-popup-value mono">{{ ac.headingDeg | number:'1.0-0' }}°</span>
+        </div>
+      }
+    </div>
+
+    <p class="world-popup-footnote">{{ 'popup.aircraft.footnote' | t }}</p>
+  </aside>
+}

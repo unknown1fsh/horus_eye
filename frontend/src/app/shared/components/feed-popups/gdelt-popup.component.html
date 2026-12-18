@@ -1,0 +1,50 @@
+@if (event(); as ev) {
+  <aside
+    class="world-popup"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="gdelt-popup-title"
+    tabindex="-1"
+    [appDialogTrap]="true"
+    (escapeClose)="close.emit()"
+  >
+    <header class="world-popup-head">
+      <span class="tone-dot" [class]="'tone-' + toneClass()" aria-hidden="true"></span>
+      <h3 id="gdelt-popup-title" class="world-popup-title">{{ ev.title || ('popup.gdelt.untitled' | t) }}</h3>
+      <button type="button" class="world-popup-close" (click)="close.emit()" [attr.aria-label]="'popup.close' | t">×</button>
+    </header>
+
+    <div class="world-popup-grid">
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.location' | t }}</span>
+        <span class="world-popup-value mono">{{ ev.lat | number:'1.2-2' }}, {{ ev.lng | number:'1.2-2' }}</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.source' | t }}</span>
+        <span class="world-popup-value">{{ ev.source }}</span>
+      </div>
+      <div class="world-popup-cell">
+        <span class="world-popup-label">{{ 'popup.gdelt.tone' | t }}</span>
+        <span class="world-popup-value mono">{{ ev.tone | number:'1.1-1' }}</span>
+      </div>
+      @if (ev.language) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'popup.gdelt.language' | t }}</span>
+          <span class="world-popup-value">{{ ev.language }}</span>
+        </div>
+      }
+      @if (ev.time) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'popup.time' | t }}</span>
+          <span class="world-popup-value mono">{{ ev.time | date:'short' }}</span>
+        </div>
+      }
+    </div>
+
+    @if (ev.url) {
+      <a class="world-popup-link" [href]="ev.url" target="_blank" rel="noopener">{{ 'popup.gdelt.openArticle' | t }}</a>
+    }
+
+    <p class="world-popup-footnote">{{ 'popup.gdelt.footnote' | t }}</p>
+  </aside>
+}

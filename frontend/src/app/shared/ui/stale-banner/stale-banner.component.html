@@ -1,0 +1,15 @@
+<div class="stale-banner" role="status" aria-live="polite">
+  <span class="stale-dot" aria-hidden="true"></span>
+  <span class="stale-text">{{ message() }}</span>
+  <button
+    type="button"
+    appUiButton
+    variant="ghost"
+    size="sm"
+    class="stale-retry"
+    [disabled]="loading()"
+    (click)="retry.emit()"
+  >
+    {{ 'status.retry' | t }}
+  </button>
+</div>

@@ -1,0 +1,95 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+
+.horus-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  user-select: none;
+}
+
+.wedjat-svg {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.size-sm .wedjat-svg {
+  width: 32px;
+  height: 22px;
+}
+
+.size-md .wedjat-svg {
+  width: 40px;
+  height: 28px;
+}
+
+.size-lg .wedjat-svg {
+  width: 58px;
+  height: 40px;
+}
+
+.size-hero .wedjat-svg {
+  width: 148px;
+  height: 104px;
+  filter: drop-shadow(0 0 26px var(--accent-gold-soft));
+}
+
+.stroke-gold {
+  stroke: var(--accent-gold);
+}
+
+.stroke-gold-bright {
+  stroke: var(--accent-gold-bright);
+}
+
+.eye-fill {
+  fill: var(--bg-surface);
+}
+
+.iris-fill {
+  fill: var(--accent-lapis);
+}
+
+.pupil-fill {
+  fill: var(--bg-base);
+}
+
+.glint-fill {
+  fill: var(--fg-strong);
+}
+
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1;
+}
+
+.wordmark-name {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--fg-strong);
+}
+
+.size-lg .wordmark-name {
+  font-size: 1.25rem;
+}
+
+.wordmark-accent {
+  color: var(--accent-gold);
+  margin-left: 4px;
+}
+
+.wordmark-sub {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}

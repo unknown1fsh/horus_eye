@@ -1,0 +1,119 @@
+@if (country(); as c) {
+  <aside
+    class="country-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="country-panel-heading"
+    tabindex="-1"
+    [appDialogTrap]="true"
+    (escapeClose)="close.emit()"
+  >
+    <header class="country-head">
+      <div class="country-titles">
+        <span class="eyebrow">{{ c.isoCode }}</span>
+        <h2 id="country-panel-heading" class="country-name">{{ c.name }}</h2>
+        @if (c.nativeName) {
+          <p class="native-name">{{ c.nativeName }}</p>
+        }
+      </div>
+      <button
+        type="button"
+        class="world-popup-close"
+        [attr.aria-label]="'popup.close' | t"
+        (click)="close.emit()"
+      >
+        ×
+      </button>
+    </header>
+
+    @if (c.flagUrl) {
+      <div class="flag-container">
+        <img [src]="c.flagUrl" [alt]="flagAlt(c.name)" class="flag" />
+      </div>
+    }
+
+    <div class="filter-section">
+      <label class="checkbox-container">
+        <input
+          type="checkbox"
+          [checked]="showCities()"
+          (change)="onToggleCities($event)"
+        />
+        <span class="checkbox-label">{{ 'country.showCities' | t }}</span>
+      </label>
+    </div>
+
+    <div class="world-popup-grid">
+      @if (c.capital) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'country.capital' | t }}</span>
+          <span class="world-popup-value">{{ c.capital }}</span>
+        </div>
+      }
+
+      @if (c.continentName) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'country.continent' | t }}</span>
+          <span class="world-popup-value">{{ c.continentName }}</span>
+        </div>
+      }
+
+      @if (c.population) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'country.population' | t }}</span>
+          <span class="world-popup-value mono">{{ c.population | number:'1.0-0':numberLocale() }}</span>
+        </div>
+      }
+
+      @if (c.areaKm2) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'country.area' | t }}</span>
+          <span class="world-popup-value mono">{{ c.areaKm2 | number:'1.0-0':numberLocale() }} km²</span>
+        </div>
+      }
+
+      @if (c.currencyName) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'country.currency' | t }}</span>
+          <span class="world-popup-value">{{ c.currencyName }} ({{ c.currencyCode }})</span>
+        </div>
+      }
+
+      @if (c.phoneCode) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'country.phoneCode' | t }}</span>
+          <span class="world-popup-value mono">{{ c.phoneCode }}</span>
+        </div>
+      }
+
+      @if (c.timezone) {
+        <div class="world-popup-cell">
+          <span class="world-popup-label">{{ 'country.timezone' | t }}</span>
+          <span class="world-popup-value mono">{{ c.timezone }}</span>
+        </div>
+      }
+    </div>
+
+    @if (c.languages.length > 0) {
+      <section class="section">
+        <h3 class="section-title">{{ 'country.languages' | t }}</h3>
+        <div class="tags">
+          @for (lang of c.languages; track lang) {
+            <span class="tag">{{ lang }}</span>
+          }
+        </div>
+      </section>
+    }
+
+    @if (c.borderCountries.length > 0) {
+      <section class="section">
+        <h3 class="section-title">{{ 'country.borders' | t }}</h3>
+        <div class="tags">
+          @for (border of c.borderCountries; track border) {
+            <span class="tag">{{ border }}</span>
+          }
+        </div>
+      </section>
+    }
+  </aside>
+}

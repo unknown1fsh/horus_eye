@@ -1,0 +1,13 @@
+<div class="locale-switcher" role="group" [attr.aria-label]="'locale.switcher.label' | t">
+  @for (loc of locales; track loc) {
+    <button
+      type="button"
+      class="locale-btn"
+      [class.active]="locale.locale() === loc"
+      (click)="select(loc)"
+      [attr.aria-pressed]="locale.locale() === loc"
+    >
+      {{ ('locale.switcher.' + loc) | t }}
+    </button>
+  }
+</div>

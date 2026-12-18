@@ -7,10 +7,9 @@ import com.scinar.horuseye.dto.response.CountryResponse;
 import com.scinar.horuseye.dto.response.GlobeDataResponse;
 import com.scinar.horuseye.entity.Country;
 import com.scinar.horuseye.exception.CountryNotFoundException;
+import com.scinar.horuseye.exception.InvalidIsoCodeException;
 import com.scinar.horuseye.repository.CountryRepository;
 import com.scinar.horuseye.service.CountryService;
-import com.scinar.horuseye.service.ExternalApiService;
-import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -19,29 +18,23 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class CountryServiceImpl implements CountryService {
 
+    private static final Pattern ISO_CODE_PATTERN = Pattern.compile("^[A-Za-z]{2}$");
+
     private final CountryRepository countryRepository;
-    private final ExternalApiService externalApiService;
-    private final EntityManager entityManager;
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public ApiResponse<List<CountryResponse>> getAll(CountryFilterRequest filter) {
         log.info("Ülkeler listeleniyor: search={}, continentCode={}",
                 filter.search(), filter.continentCode());
-
-        if (countryRepository.count() == 0) {
-            log.info("Veritabanı boş, external API'den veriler alınıyor");
-            externalApiService.syncAllCountries();
-            entityManager.flush();
-            entityManager.clear();
-        }
 
         List<Country> countries;
 
@@ -70,32 +63,24 @@ public class CountryServiceImpl implements CountryService {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public ApiResponse<CountryDetailResponse> getByIsoCode(String isoCode) {
         log.info("Ülke detayı: isoCode={}", isoCode);
-        var country = countryRepository.findByIsoCode(isoCode.toUpperCase());
-
-        if (country.isEmpty()) {
-            log.info("Veritabanında bulunamadı, external API'den alınıyor: {}", isoCode);
-            externalApiService.syncCountryByCode(isoCode);
-            country = countryRepository.findByIsoCode(isoCode.toUpperCase());
+        if (isoCode == null || !ISO_CODE_PATTERN.matcher(isoCode).matches()) {
+            throw new InvalidIsoCodeException(isoCode);
         }
 
-        if (country.isEmpty()) {
-            throw new CountryNotFoundException(isoCode);
-        }
+        String normalized = isoCode.toUpperCase(Locale.ROOT);
+        var country = countryRepository.findActiveByIsoCode(normalized)
+                .orElseThrow(() -> new CountryNotFoundException(isoCode));
 
-        return ApiResponse.basarili(toCountryDetailResponse(country.get()));
+        return ApiResponse.basarili(toCountryDetailResponse(country));
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public ApiResponse<List<GlobeDataResponse>> getGlobeData() {
         log.info("Küre verisi hazırlanıyor");
-        if (countryRepository.count() == 0) {
-            log.info("Veritabanı boş, küre verisi için external API senkronizasyonu");
-            syncCountriesIfEmpty();
-        }
         var countries = countryRepository.findAllActive();
         var response = countries.stream()
                 .map(c -> new GlobeDataResponse(
@@ -108,12 +93,6 @@ public class CountryServiceImpl implements CountryService {
                         c.getCityLightsDensity()))
                 .toList();
         return ApiResponse.basarili(response);
-    }
-
-    private void syncCountriesIfEmpty() {
-        externalApiService.syncAllCountries();
-        entityManager.flush();
-        entityManager.clear();
     }
 
     private CountryResponse toCountryResponse(Country c) {

@@ -1,0 +1,47 @@
+<app-ui-modal
+  [open]="visible()"
+  [eyebrow]="'disclaimer.badge' | t"
+  [title]="'disclaimer.title' | t"
+  [dismissible]="true"
+  size="lg"
+  (closed)="onModalClosed()"
+>
+  <div class="disclaimer-body">
+    <p class="lead">{{ 'disclaimer.body' | t }}</p>
+
+    <ul class="rules">
+      <li>{{ 'disclaimer.rule1' | t }}</li>
+      <li>{{ 'disclaimer.rule2' | t }}</li>
+      <li>{{ 'disclaimer.rule3' | t }}</li>
+      <li>{{ 'disclaimer.rule4' | t }}</li>
+    </ul>
+
+    <details class="sources">
+      <summary>{{ 'disclaimer.sourcesSummary' | t }}</summary>
+      <ul class="source-list">
+        @for (s of sources; track s.name) {
+          <li>
+            <a [href]="s.url" target="_blank" rel="noopener noreferrer" class="src-name">
+              {{ s.name }}
+            </a>
+            <span class="src-license">{{ s.license }}</span>
+          </li>
+        }
+      </ul>
+      <a class="full-sources-link" routerLink="/legal/sources" (click)="accept()">
+        {{ 'landing.sources.cta' | t }}
+      </a>
+    </details>
+  </div>
+
+  <div modal-footer class="disclaimer-footer">
+    <label class="remember">
+      <input type="checkbox" [checked]="remember()" (change)="onRememberChange($event)" />
+      <span>{{ 'disclaimer.remember' | t }}</span>
+    </label>
+
+    <button type="button" appUiButton variant="gold" size="md" (click)="accept()">
+      {{ 'disclaimer.accept' | t }}
+    </button>
+  </div>
+</app-ui-modal>

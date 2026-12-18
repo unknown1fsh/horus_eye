@@ -1,0 +1,85 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.tone-live {
+  background: var(--accent-success-soft);
+  border-color: var(--accent-success-border);
+  color: var(--accent-success);
+
+  .dot {
+    animation: badge-pulse 1.8s var(--ease-standard) infinite;
+  }
+}
+
+.tone-daily {
+  background: var(--accent-lapis-soft);
+  border-color: var(--accent-lapis-border);
+  color: var(--accent-lapis-bright);
+}
+
+.tone-static {
+  background: var(--bg-elev-2);
+  border-color: var(--border-subtle);
+  color: var(--fg-muted);
+}
+
+.tone-stale {
+  background: var(--accent-warning-soft);
+  border-color: var(--accent-warning-border);
+  color: var(--accent-warning);
+}
+
+.tone-pro {
+  background: var(--accent-gold-soft);
+  border-color: var(--accent-gold-border);
+  color: var(--accent-gold-bright);
+}
+
+.tone-soon {
+  background: var(--accent-lapis-soft);
+  border-color: var(--accent-lapis-border);
+  color: var(--accent-lapis-bright);
+}
+
+.tone-neutral {
+  background: var(--bg-elev-1);
+  border-color: var(--border-subtle);
+  color: var(--fg-base);
+}
+
+@keyframes badge-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.84);
+  }
+}

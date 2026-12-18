@@ -64,6 +64,10 @@ export class ThemeService {
   private applyAttribute(theme: Theme): void {
     if (typeof document === 'undefined') return;
     document.documentElement.setAttribute('data-theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'light' ? '#f6f1e6' : '#05070d');
+    }
   }
 
   private persist(theme: Theme): void {

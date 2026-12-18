@@ -1,0 +1,49 @@
+:host {
+  display: inline-block;
+  width: 100%;
+}
+
+.ui-skeleton {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base) 0%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-base) 100%
+  );
+  background-size: 200% 100%;
+  animation: ui-skeleton-shimmer 1.5s var(--ease-standard) infinite;
+  border-radius: var(--radius-xs);
+}
+
+.variant-line {
+  width: 100%;
+  height: 14px;
+}
+
+.variant-pill {
+  width: 96px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+}
+
+.variant-card {
+  width: 100%;
+  height: 180px;
+  border-radius: var(--radius-lg);
+}
+
+.variant-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+@keyframes ui-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

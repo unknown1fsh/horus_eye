@@ -1,0 +1,19 @@
+<div class="error-container" role="alert">
+  <div class="error-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8" />
+      <path d="M12 7.5 V13" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      <circle cx="12" cy="16.5" r="1.15" fill="currentColor" />
+    </svg>
+  </div>
+
+  @if (title()) {
+    <h3 class="error-title">{{ title() }}</h3>
+  }
+
+  <p class="error-message">{{ message() ?? ('state.errorDefault' | t) }}</p>
+
+  <button type="button" appUiButton variant="ghost" size="sm" (click)="retry.emit()">
+    {{ 'status.retry' | t }}
+  </button>
+</div>

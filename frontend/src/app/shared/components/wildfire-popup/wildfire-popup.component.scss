@@ -1,0 +1,12 @@
+.fire-icon {
+  color: var(--accent-warning);
+  font-size: var(--text-base);
+}
+
+.source-list {
+  list-style: none;
+  margin-top: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

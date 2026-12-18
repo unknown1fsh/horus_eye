@@ -2,7 +2,6 @@ package com.scinar.horuseye.controller;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.reactive.JdkClientHttpConnector;
@@ -36,10 +35,8 @@ public class FeedProxyController {
             + "&timezone=auto";
 
     private final WebClient webClient;
-    private final String allowedOrigin;
 
-    public FeedProxyController(@Value("${app.cors.allowed-origin:http://localhost:4200}") String allowedOrigin) {
-        this.allowedOrigin = allowedOrigin;
+    public FeedProxyController() {
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(15))
                 .build();
@@ -53,7 +50,6 @@ public class FeedProxyController {
     @GetMapping(value = "/aircraft", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> aircraft() {
         return ResponseEntity.ok()
-                .header("Access-Control-Allow-Origin", allowedOrigin)
                 .header("Cache-Control", "public, max-age=10")
                 .body(fetch(OPENSKY_URL));
     }
@@ -61,7 +57,6 @@ public class FeedProxyController {
     @GetMapping(value = "/gdelt", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> gdelt() {
         return ResponseEntity.ok()
-                .header("Access-Control-Allow-Origin", allowedOrigin)
                 .header("Cache-Control", "public, max-age=300")
                 .body(fetch(GDELT_URL));
     }
@@ -69,7 +64,6 @@ public class FeedProxyController {
     @GetMapping(value = "/wildfires", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> wildfires() {
         return ResponseEntity.ok()
-                .header("Access-Control-Allow-Origin", allowedOrigin)
                 .header("Cache-Control", "public, max-age=300")
                 .body(fetch(WILDFIRES_URL));
     }
@@ -77,7 +71,6 @@ public class FeedProxyController {
     @GetMapping(value = "/storms", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> storms() {
         return ResponseEntity.ok()
-                .header("Access-Control-Allow-Origin", allowedOrigin)
                 .header("Cache-Control", "public, max-age=300")
                 .body(fetch(STORMS_URL));
     }
@@ -85,7 +78,6 @@ public class FeedProxyController {
     @GetMapping(value = "/air-quality", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> airQuality() {
         return ResponseEntity.ok()
-                .header("Access-Control-Allow-Origin", allowedOrigin)
                 .header("Cache-Control", "public, max-age=600")
                 .body(fetch(AIR_QUALITY_URL));
     }

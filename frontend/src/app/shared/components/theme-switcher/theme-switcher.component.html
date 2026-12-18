@@ -1,0 +1,29 @@
+<button
+  type="button"
+  class="theme-toggle"
+  [class.dark]="theme.isDark()"
+  (click)="theme.toggle()"
+  [attr.aria-label]="theme.isDark() ? ('theme.switchToLight' | t) : ('theme.switchToDark' | t)"
+  [attr.title]="theme.isDark() ? ('theme.light' | t) : ('theme.dark' | t)"
+>
+  @if (theme.isDark()) {
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.6" />
+      <path
+        d="M10 2.5 V4.2 M10 15.8 V17.5 M2.5 10 H4.2 M15.8 10 H17.5 M4.7 4.7 L5.9 5.9 M14.1 14.1 L15.3 15.3 M15.3 4.7 L14.1 5.9 M5.9 14.1 L4.7 15.3"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+      />
+    </svg>
+  } @else {
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M15.6 12.6 A6.2 6.2 0 0 1 7.4 4.4 A6.5 6.5 0 1 0 15.6 12.6 Z"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+      />
+    </svg>
+  }
+</button>

@@ -1,0 +1,44 @@
+<nav class="switcher" [attr.aria-label]="'nav.dashboardsAria' | t">
+  @for (d of dashboards; track d.id) {
+    <button
+      type="button"
+      class="pill"
+      [class.active]="d.id === activeId()"
+      [attr.aria-current]="d.id === activeId() ? 'page' : null"
+      [title]="tooltip(d)"
+      (click)="onSelect(d.id)"
+    >
+      <span class="icon" aria-hidden="true">
+        @switch (d.id) {
+          @case ('world') {
+            <svg viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5" />
+              <ellipse cx="10" cy="10" rx="3.4" ry="7.5" stroke="currentColor" stroke-width="1.3" />
+              <path d="M2.8 10 H17.2 M3.8 6.5 H16.2 M3.8 13.5 H16.2" stroke="currentColor" stroke-width="1.2" />
+            </svg>
+          }
+          @case ('finance') {
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M3 15.5 H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M4.5 12.5 L8 9 L11 11.2 L15.5 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M12.8 5.5 H15.5 V8.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          }
+          @case ('commodity') {
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M10 3 L16.2 6.5 V13.5 L10 17 L3.8 13.5 V6.5 L10 3 Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M10 10 L16.2 6.5 M10 10 L3.8 6.5 M10 10 V17" stroke="currentColor" stroke-width="1.3" />
+            </svg>
+          }
+          @case ('tech') {
+            <svg viewBox="0 0 20 20" fill="none">
+              <rect x="5.5" y="5.5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+              <path d="M8 2.5 V5 M12 2.5 V5 M8 15 V17.5 M12 15 V17.5 M2.5 8 H5 M2.5 12 H5 M15 8 H17.5 M15 12 H17.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          }
+        }
+      </span>
+      <span class="label">{{ nameKey(d) | t }}</span>
+    </button>
+  }
+</nav>

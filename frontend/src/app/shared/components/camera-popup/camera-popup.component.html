@@ -1,0 +1,99 @@
+<app-ui-modal
+  [open]="!!camera()"
+  [title]="modalTitle()"
+  [eyebrow]="'popup.camera.title' | t"
+  size="lg"
+  (closed)="close.emit()"
+>
+  @if (camera(); as cam) {
+    <div class="camera-head-badge">
+      <app-ui-badge variant="NEUTRAL" [label]="cam.source" />
+    </div>
+
+    <div class="player">
+      @switch (cam.type) {
+        @case ('hls') {
+          <video
+            #videoEl
+            controls
+            muted
+            autoplay
+            playsinline
+            class="video"
+            [poster]="cam.preview || ''"
+          ></video>
+          @if (status() === 'error') {
+            <div class="overlay error">
+              <span>{{ 'popup.camera.streamError' | t }}</span>
+              <a [href]="cam.streamUrl" target="_blank" rel="noopener">{{ 'popup.camera.openInTab' | t }}</a>
+            </div>
+          } @else if (status() === 'loading') {
+            <div class="overlay loading">
+              <div class="skeleton-wrap">
+                <app-skeleton shape="block" />
+              </div>
+              <span class="loading-label">{{ 'popup.camera.streamLoading' | t }}</span>
+            </div>
+          }
+        }
+        @case ('mjpeg') {
+          <img [src]="cam.streamUrl" [alt]="cam.name" class="mjpeg" />
+        }
+        @case ('jpeg-refresh') {
+          <img [src]="refreshUrl()" [alt]="cam.name" class="mjpeg" />
+        }
+        @case ('http_image') {
+          @if (isVideoSnapshot(cam.streamUrl)) {
+            <video controls muted autoplay playsinline class="video" [src]="refreshUrl()"></video>
+          } @else {
+            <img [src]="refreshUrl()" [alt]="cam.name" class="mjpeg" />
+          }
+        }
+        @case ('youtube') {
+          <iframe
+            [src]="safeUrl()"
+            class="frame"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"
+            [title]="modalTitle()"
+          ></iframe>
+        }
+        @case ('iframe') {
+          <div class="overlay blocked">
+            <span>{{ 'popup.camera.embedBlocked' | t }}</span>
+            <a [href]="cam.streamUrl" target="_blank" rel="noopener">{{ 'popup.camera.openInTab' | t }}</a>
+          </div>
+        }
+      }
+    </div>
+
+    <div class="meta">
+      <div class="meta-row">
+        <span class="world-popup-label">{{ 'popup.location' | t }}</span>
+        <span class="mono-num">{{ cam.lat.toFixed(3) }}, {{ cam.lng.toFixed(3) }}</span>
+        @if (cam.city) {
+          <span>· {{ cam.city }}</span>
+        }
+        @if (cam.countryIso) {
+          <span>· {{ cam.countryIso }}</span>
+        }
+      </div>
+      <div class="meta-row">
+        <span class="world-popup-label">{{ 'popup.camera.license' | t }}</span>
+        <span>{{ cam.tos }}</span>
+      </div>
+      @if (cam.tags && cam.tags.length > 0) {
+        <div class="tags">
+          @for (t of cam.tags; track t) {
+            <span class="tag">{{ t }}</span>
+          }
+        </div>
+      }
+      <a class="world-popup-link" [href]="cam.streamUrl" target="_blank" rel="noopener">
+        {{ 'popup.camera.openSource' | t }}
+      </a>
+      <p class="world-popup-footnote">{{ 'popup.camera.disclaimer' | t }}</p>
+    </div>
+  }
+</app-ui-modal>
